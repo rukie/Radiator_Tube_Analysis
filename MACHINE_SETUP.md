@@ -52,7 +52,7 @@ git clone <repository-url>
 cd Radiator_Tube_Analysis
 ```
 
-> **WSL Performance Tip:** Heavy OpenFOAM I/O runs noticeably faster inside the Linux filesystem (e.g., `~/work/`). A practical pattern is keeping the repo on Windows (or WSL) and staging active OpenFOAM run directories inside WSL, avoiding large generated mesh files in Git.
+> **Note on Case Location:** To make results easy to open directly in **ParaView on Windows**, all OpenFOAM cases are stored inside the project under `run/cases/<case_name>/` (ignored by Git via `.gitignore`). Open `run/cases/<case_name>/case.foam` directly in ParaView.
 
 ---
 

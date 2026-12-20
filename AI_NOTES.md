@@ -6,7 +6,8 @@ This file documents how AI assistants and human contributors collaborate on **Ra
 
 - **Branch for all AI code development:** Create a dedicated feature branch (e.g., `ai/<short-topic>`) before making code changes. Never develop directly on `main`/`master`.
 - **Push only at working steps:** Only push to GitHub once a change is tested and in a working state (geometry builds cleanly, mesh checks pass, scripts run without syntax/runtime errors).
-- **Keep generated binaries out of Git:** Do not commit `*.stl`, large OpenFOAM mesh directories (`constant/polyMesh`), or time-step result folders. Update `.gitignore` as new output directories are introduced.
+- **Keep generated binaries out of Git:** Do not commit `*.stl`, `geometry/generated/`, `run/cases/` (OpenFOAM `polyMesh` and time-step folders), or `__pycache__/`.
+- **Single project directory:** Store all generated geometries (`geometry/generated/`) and OpenFOAM CFD cases (`run/cases/`) inside the repository root so Windows ParaView can open `case.foam` directly without separate WSL directories.
 - **No secrets or credentials:** Never store tokens, passwords, SSH keys, or personal paths in scripts, configs, or documentation.
 
 ## Code & Portability Guidelines

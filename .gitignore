@@ -1,5 +1,6 @@
 *.stl
 geometry/generated/
 mesh/cases/
+run/cases/
 __pycache__/
 *.pyc

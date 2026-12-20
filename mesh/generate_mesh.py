@@ -314,7 +314,7 @@ def main() -> None:
     parser.add_argument("--run", action="store_true", help="Run blockMesh, snappyHexMesh, and checkMesh")
     args = parser.parse_args()
 
-    out_dir = args.out or (Path(__file__).parent / "cases" / args.geom_case.name)
+    out_dir = args.out or (Path(__file__).resolve().parent.parent / "run" / "cases" / args.geom_case.name)
     case_dir = prepare_case(args.geom_case, out_dir, cell_size_mm=args.cell_size_mm)
     print(f"Prepared OpenFOAM case: {case_dir}")
     if args.run:
