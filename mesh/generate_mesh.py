@@ -203,6 +203,66 @@ def write_snappy_dict(case_dir: Path, meta: dict) -> None:
     (case_dir / "system" / "snappyHexMeshDict").write_text(content, encoding="utf-8")
 
 
+def write_patch_split_dicts(case_dir: Path, meta: dict) -> None:
+    """Create topoSetDict and createPatchDict to split fluid into inlet, outlet, wall."""
+    length = meta["tube"]["length"] * 0.001
+    eps = max(1e-4, 0.005 * length)
+
+    topo_set = _foam_header("dictionary", "topoSetDict") + (
+        "actions\n(\n"
+        "    {\n"
+        "        name    inletFaces;\n"
+        "        type    faceSet;\n"
+        "        action  new;\n"
+        "        source  boxToFace;\n"
+        f"        box     (-1 -1 {-eps:.6f}) (1 1 {eps:.6f});\n"
+        "    }\n"
+        "    {\n"
+        "        name    inletFaces;\n"
+        "        type    faceSet;\n"
+        "        action  subset;\n"
+        "        source  patchToFace;\n"
+        "        patch   fluid;\n"
+        "    }\n"
+        "    {\n"
+        "        name    outletFaces;\n"
+        "        type    faceSet;\n"
+        "        action  new;\n"
+        "        source  boxToFace;\n"
+        f"        box     (-1 -1 {length - eps:.6f}) (1 1 {length + eps:.6f});\n"
+        "    }\n"
+        "    {\n"
+        "        name    outletFaces;\n"
+        "        type    faceSet;\n"
+        "        action  subset;\n"
+        "        source  patchToFace;\n"
+        "        patch   fluid;\n"
+        "    }\n"
+        ");\n"
+    )
+
+    create_patch = _foam_header("dictionary", "createPatchDict") + (
+        "pointSync false;\n\n"
+        "patches\n(\n"
+        "    {\n"
+        "        name inlet;\n"
+        "        patchInfo { type patch; }\n"
+        "        constructFrom set;\n"
+        "        set inletFaces;\n"
+        "    }\n"
+        "    {\n"
+        "        name outlet;\n"
+        "        patchInfo { type patch; }\n"
+        "        constructFrom set;\n"
+        "        set outletFaces;\n"
+        "    }\n"
+        ");\n"
+    )
+
+    (case_dir / "system" / "topoSetDict").write_text(topo_set, encoding="utf-8")
+    (case_dir / "system" / "createPatchDict").write_text(create_patch, encoding="utf-8")
+
+
 def prepare_case(geom_case_dir: Path, out_case_dir: Path, cell_size_mm: float = 1.5) -> Path:
     meta = json.loads((geom_case_dir / "case_meta.json").read_text(encoding="utf-8"))
     fluid_stl = geom_case_dir / "fluid_m.stl"
@@ -221,6 +281,7 @@ def prepare_case(geom_case_dir: Path, out_case_dir: Path, cell_size_mm: float = 
     write_fv_dicts(out_case_dir)
     write_block_mesh_dict(out_case_dir, meta, cell_size_mm * 0.001)
     write_snappy_dict(out_case_dir, meta)
+    write_patch_split_dicts(out_case_dir, meta)
     return out_case_dir
 
 
@@ -230,6 +291,8 @@ def run_openfoam_meshing(case_dir: Path) -> None:
         f"cd '{case_dir}' && "
         "blockMesh > log.blockMesh 2>&1 && "
         "snappyHexMesh > log.snappyHexMesh 2>&1 && "
+        "topoSet > log.topoSet 2>&1 && "
+        "createPatch -overwrite > log.createPatch 2>&1 && "
         "checkMesh > log.checkMesh 2>&1"
     )
     print(f"Running OpenFOAM meshing in {case_dir} ...")
