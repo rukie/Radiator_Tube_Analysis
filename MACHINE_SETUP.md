@@ -141,10 +141,10 @@ Status from the latest environment check (no usernames or credentials stored):
 
 - [x] **WSL2** installed and running (`Ubuntu-26.04`, Ubuntu 26.04.1 LTS / `resolute`, Version 2)
 - [x] **Git** installed in WSL (`git 2.53.0`) — *note: not on default Windows `PATH`*
-- [x] **Python** present in WSL (`3.14.4`) and Windows (`3.14`) — *dedicated Python 3.11/3.12 env still needed for CadQuery*
+- [x] **Python** present in WSL (`3.14.4`) and Windows (`3.14`)
+- [x] **CadQuery** installed and verified in WSL venv (`~/radiator-venv`) — *Note: Windows Application Control / Smart App Control blocked `OCP.pyd` on the Windows host, so running CadQuery inside WSL keeps CAD + OpenFOAM in one place*
 - [x] **OpenFOAM 14** (`openfoam14`) installed in WSL (`/opt/openfoam14`, sourced in `~/.bashrc`)
 - [x] `blockMesh`, `snappyHexMesh`, `checkMesh`, and `foamRun` verified in WSL
-- [ ] **Python 3.11/3.12** environment created with `cadquery` working
 - [ ] **ParaView** installed for inspecting meshes and flow fields
 
 ### Finish OpenFOAM 14 Install (Run Interactively in WSL)
