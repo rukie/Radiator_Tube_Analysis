@@ -38,8 +38,8 @@ Track key engineering decisions here so the project stays consistent:
 | OpenFOAM Version | OpenFOAM Foundation **14** (`openfoam14`) | Decided |
 | Turbulence Model | `kOmegaSST` (implemented in `run/run_cfd.py` with `incompressibleFluid` + `scalarTransport`) | Decided |
 | Surface Roughness | Model via wall functions ($k_s$) first, resolved geometry, or both? | Open |
-| Correlation Set | Gnielinski (with Petukhov friction factor) and Dittus–Boelter implemented; Shah–London for laminar/non-circular TBD | Decided (initial) |
-| Reporting | LaTeX report (`report/report.tex`) fed by auto-generated `report/results_table.tex` and `run/cases/nusselt_vs_gnielinski.png` | Decided |
+| Correlation Set | Gnielinski (FD & entrance-corrected, Petukhov $f$) and Dittus–Boelter implemented; planned additions: Sieder–Tate, Colburn $j$-factor, Hausen/developing, Shah–London (laminar non-circular), Colebrook–White/Haaland/Blasius ($f$), and Webb/Gee–Webb (ribbed/enhanced tubes) | Decided |
+| Reporting | Reproducible LaTeX engineering white paper (`report/report.tex` → `report.pdf`, thesis-inspired style) with auto-generated `report/results_table.tex`, History of Correlations & Research Gap, CFD Risks & Lessons Learned, and a growing `\appendix` for per-case data tables, residual plots, and ParaView flow slices | Decided |
 | Long-Term Scope | Coolant-side correlations for automotive radiator sizing; air-side correlations will be a separate project later | Decided |
 | Bulk Temperature | Use `phi`-weighted (`weightedAverage`) cup-mixing bulk temperature at `inlet`/`outlet` instead of `areaAverage` | Decided |
 | Entrance Length | Keep nominal smooth $D_h$ for apples-to-apples $Nu/Nu_0$; compare against both fully developed Gnielinski and entrance-corrected Gnielinski $(1 + (D_h/L)^{2/3})$ (optionally add an adiabatic entry section later) | Decided |
