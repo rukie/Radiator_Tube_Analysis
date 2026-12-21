@@ -51,10 +51,30 @@ def main() -> None:
 
     for path in summaries:
         data = json.loads(path.read_text(encoding="utf-8"))
+        name = data["case"].lower()
+        if "circle" in name or "round" in name:
+            marker = "o"
+        elif "flat_oval" in name:
+            marker = "D"
+        elif "oval" in name:
+            marker = "^"
+        elif "rect" in name:
+            marker = "s"
+        else:
+            marker = "o"
+
+        is_turb = any(k in name for k in ("nodule", "rib", "turb"))
+        facecolor = "none" if is_turb else None
+        edgecolor = "#d62728" if is_turb else "#2ca02c"
         ax.scatter(
             data["Re"],
             data["Nu"],
-            s=90,
+            s=52,
+            marker=marker,
+            alpha=0.82,
+            linewidths=1.4,
+            facecolors=facecolor if is_turb else edgecolor,
+            edgecolors=edgecolor,
             zorder=5,
             label=f"CFD: {data['case']} (Nu={data['Nu']:.1f})",
         )
