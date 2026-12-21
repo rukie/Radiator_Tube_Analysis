@@ -36,10 +36,27 @@ Track key engineering decisions here so the project stays consistent:
 | Tube Length ($L$) | Configurable $L/D_h$ ratio (entry length + test section) | Decided |
 | Thermal BC | Constant wall temperature ($T_w$) | Decided |
 | OpenFOAM Version | OpenFOAM Foundation **14** (`openfoam14`) | Decided |
-| Turbulence Model | `kOmegaSST` (standard for internal flow / separation over turbulators) or laminar / transitional? | Open |
+| Turbulence Model | `kOmegaSST` (implemented in `run/run_cfd.py` with `incompressibleFluid` + `scalarTransport`) | Decided |
 | Surface Roughness | Model via wall functions ($k_s$) first, resolved geometry, or both? | Open |
-| Correlation Set | Which baseline correlations to compare against (Dittus–Boelter, Gnielinski, Petukhov, Shah–London)? | Open |
+| Correlation Set | Gnielinski (with Petukhov friction factor) and Dittus–Boelter implemented; Shah–London for laminar/non-circular TBD | Decided (initial) |
+| Reporting | LaTeX report (`report/report.tex`) fed by auto-generated `report/results_table.tex` and `run/cases/nusselt_vs_gnielinski.png` | Decided |
+| Long-Term Scope | Coolant-side correlations for automotive radiator sizing; air-side correlations will be a separate project later | Decided |
+| Bulk Temperature | Use `phi`-weighted (`weightedAverage`) cup-mixing bulk temperature at `inlet`/`outlet` instead of `areaAverage` | Decided |
+| Entrance Length | Keep nominal smooth $D_h$ for apples-to-apples $Nu/Nu_0$; compare against both fully developed Gnielinski and entrance-corrected Gnielinski $(1 + (D_h/L)^{2/3})$ (optionally add an adiabatic entry section later) | Decided |
+| Convergence Target | Initial residuals $< 10^{-4}$ (target $< 10^{-5}$) across `U`, `p`, `k`, `omega`, `T`; verify via `run/plot_residuals.py` before comparing correlations | Decided |
 
 ## Session Log
 
 - **2026-12-20:** Initialized `PROJECT.md`, `MACHINE_SETUP.md`, and `AI_NOTES.md` to establish project scope, generic environment setup, and AI collaboration conventions.
+- **2026-12-20:** Built parametric CadQuery tube/fluid-domain/DOE scripts (`geometry/`), OpenFOAM 14 `snappyHexMesh` meshing (`mesh/generate_mesh.py`), `foamRun` CFD runner (`run/run_cfd.py`), post-processing (`run/postprocess.py`), and Gnielinski comparison plot (`run/plot_correlations.py`). Generated 12 geometries in `geometry/generated/` and completed 5 cases in `run/cases/` (`verify_01_flat_oval_smooth`, `verify_02_flat_oval_nodules_35deg`, `doe_20x6_smooth_re10k`, `doe_24x8_smooth_re5k`, `doe_24x8_smooth_re20k`). Added untracked LaTeX report scaffolding in `report/`.
+- **2026-12-20:** Diagnosed why `Nu` looked off in `run/postprocess.py` and `run/run_cfd.py`:
+  1. `areaAverage` on `T_out` artificially tripled apparent $Nu$ vs. true `phi`-weighted cup-mixing bulk temperature (on `doe_20x6_smooth_re10k` at 500 iterations: `T_out_areaAvg_K = 358.471 K` vs. `T_out_bulk = 359.470 K`, dropping `Nu` from ~60 to `19.93`).
+  2. `f_darcy = 0.0299` already matches smooth-tube Petukhov closely, confirming the momentum solution is in the right ballpark.
+  3. `scalarTransport` with `nutkWallFunction` lacks a thermal wall function (`alphatJayatillekeWallFunction`). On a coarse mesh without prism layers at high Prandtl number ($Pr = 9.058$), the first-cell wall heat flux is controlled by molecular diffusivity only, severely underpredicting `Nu` (`19.93` vs. Gnielinski `87.52`). Next major upgrade: switch to a solver with `alphatJayatillekeWallFunction` or refine near-wall layers to $y^+ < 1$.
+  4. Bumped default `--end-time` in `run/run_cfd.py` to `500` (with `residualControl 1e-4`).
+- **2026-12-20:** Validated near-wall mesh independence and native thermal solver on `doe_20x6_smooth_re10k`:
+  - 5-layer mesh (`148k` cells, `scalarTransport`): `Nu = 40.48`, `worst = 9.90e-05`
+  - 10-layer $y^+ \approx 1$ mesh (`243k` cells, 9.35 avg layers, `scalarTransport`): `Nu = 40.14`, `worst = 9.76e-05` (proving mesh independence and isolating the gap to `scalarTransport`)
+  - Same 10-layer mesh with **OpenFOAM 14 native `fluid` solver** (`run/run_cfd_thermal.py`, `compressible::alphatWallFunction`, `Prt = 0.85`, `postprocess.py --compressible`): **`Nu = 76.03`** (`Nu/DB = 1.077`, `Nu/Gnielinski_FD = 0.869`, `f_darcy = 0.03765`, `worst = 9.62e-05`). This is now the validated baseline setup for the radiator tube DOE.
+  - Added **CFD Risks and Lessons Learned** section to `report/report.tex`. Remaining tracked risks: short $L/D_h$ (no adiabatic entry section), nominal vs. actual turbulated wetted area $A_w$, transitional $Re \le 5{,}000$, constant fluid properties vs. temperature-dependent viscosity (Sieder–Tate), and live `y+` logging via `foamRun -postProcess`.
+- **2026-12-20:** Updated `geometry/run_doe.py` to default to `--l-over-dh 20.0` (with `--length` override). Archived the earlier 120 mm / coarse / `scalarTransport` runs to `run/cases_archive_v1_120mm/` (preserving history for the report) and started a clean validated $L/D_h = 20$ DOE in `run/cases/` (`20x6` and `24x8` smooth + 45° nodules at $Re = 10\text{k}$).

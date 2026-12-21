@@ -20,7 +20,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from fluid_domain import export_case_geometry, extract_fluid_domain
@@ -97,17 +97,31 @@ def build_doe_cases() -> list[CaseSpec]:
     return cases
 
 
-def run_cases(cases: list[CaseSpec], output_root: Path) -> list[dict]:
+def run_cases(
+    cases: list[CaseSpec],
+    output_root: Path,
+    l_over_dh: float | None = 20.0,
+    fixed_length_mm: float | None = None,
+) -> list[dict]:
     output_root.mkdir(parents=True, exist_ok=True)
     summaries: list[dict] = []
 
     for idx, spec in enumerate(cases, start=1):
         print(f"[{idx}/{len(cases)}] Building {spec.name}...")
-        result = build_tube(spec.tube, spec.turb)
+        tube = spec.tube
+        if fixed_length_mm is not None:
+            tube = replace(tube, length=fixed_length_mm)
+        elif l_over_dh is not None:
+            # Compute smooth Dh first so length scales cleanly to L = (L/Dh) * Dh
+            probe = build_tube(tube, TurbulatorParams(kind="none"))
+            target_len = round(l_over_dh * probe.hydraulic_diameter_mm, 3)
+            tube = replace(tube, length=target_len)
+
+        result = build_tube(tube, spec.turb)
         fluid_mm = extract_fluid_domain(result)
         meta = export_case_geometry(
             case_dir=output_root / spec.name,
-            tube_params=spec.tube,
+            tube_params=tube,
             turb_params=spec.turb,
             build_result=result,
             fluid_mm=fluid_mm,
@@ -140,10 +154,22 @@ def main() -> None:
         default=Path(__file__).parent / "generated",
         help="Output root directory for generated cases.",
     )
+    parser.add_argument(
+        "--l-over-dh",
+        type=float,
+        default=20.0,
+        help="Target dimensionless tube length L/Dh (default: 20.0).",
+    )
+    parser.add_argument(
+        "--length",
+        type=float,
+        default=None,
+        help="Override --l-over-dh with a fixed tube length in mm.",
+    )
     args = parser.parse_args()
 
     cases = build_verification_cases() if args.mode == "verify" else build_doe_cases()
-    run_cases(cases, args.out)
+    run_cases(cases, args.out, l_over_dh=args.l_over_dh, fixed_length_mm=args.length)
 
 
 if __name__ == "__main__":

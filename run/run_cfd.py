@@ -65,7 +65,7 @@ def write_cfd_setup(
     reynolds: float,
     t_inlet: float = 360.0,
     t_wall: float = 320.0,
-    end_time: int = 200,
+    end_time: int = 500,
 ) -> dict:
     dh_m = meta["metrics"]["hydraulic_diameter_m"]
     length_m = meta["tube"]["length"] * 0.001
@@ -273,7 +273,7 @@ def main() -> None:
     parser.add_argument("case_dir", type=Path, help="Meshed OpenFOAM case directory")
     parser.add_argument("--meta", type=Path, required=True, help="Path to case_meta.json")
     parser.add_argument("--re", type=float, default=10000.0, help="Target Reynolds number based on Dh")
-    parser.add_argument("--end-time", type=int, default=200, help="SIMPLE iterations")
+    parser.add_argument("--end-time", type=int, default=500, help="Max SIMPLE iterations (stops early at residualControl)")
     parser.add_argument("--run", action="store_true", help="Execute foamRun after writing setup")
     args = parser.parse_args()
 

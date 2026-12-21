@@ -2,5 +2,13 @@
 geometry/generated/
 mesh/cases/
 run/cases/
+run/cases_archive*/
+report/*.aux
+report/*.log
+report/*.fdb_latexmk
+report/*.fls
+report/*.out
+report/*.toc
+report/*.pdf
 __pycache__/
 *.pyc

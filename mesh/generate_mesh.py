@@ -116,16 +116,27 @@ def write_block_mesh_dict(case_dir: Path, meta: dict, cell_size_m: float) -> Non
     (case_dir / "system" / "blockMeshDict").write_text(content, encoding="utf-8")
 
 
-def write_snappy_dict(case_dir: Path, meta: dict) -> None:
+def write_snappy_dict(
+    case_dir: Path,
+    meta: dict,
+    n_surface_layers: int = 10,
+    first_layer_thickness: float = 2.5e-5,
+) -> None:
     length = meta["tube"]["length"] * 0.001
     loc_z = length * 0.5
     turb_kind = meta["turbulator"]["kind"]
     max_ref = 2 if turb_kind != "none" else 1
+    add_layers_str = "true" if n_surface_layers > 0 else "false"
+    layers_block = (
+        f"    layers\n    {{\n        fluid\n        {{\n            nSurfaceLayers {n_surface_layers};\n        }}\n    }}\n"
+        if n_surface_layers > 0
+        else "    layers {}\n"
+    )
 
     content = _foam_header("dictionary", "snappyHexMeshDict") + (
         "castellatedMesh true;\n"
         "snap            true;\n"
-        "addLayers       false;\n\n"
+        f"addLayers       {add_layers_str};\n\n"
         "geometry\n"
         "{\n"
         "    fluid\n"
@@ -164,14 +175,14 @@ def write_snappy_dict(case_dir: Path, meta: dict) -> None:
         "}\n\n"
         "addLayersControls\n"
         "{\n"
-        "    relativeSizes true;\n"
-        "    layers {}\n"
+        "    relativeSizes false;\n"
+        f"{layers_block}"
         "    expansionRatio 1.2;\n"
-        "    finalLayerThickness 0.3;\n"
-        "    minThickness 0.1;\n"
+        f"    firstLayerThickness {first_layer_thickness:.6e};\n"
+        f"    minThickness {first_layer_thickness * 0.2:.6e};\n"
         "    nGrow 0;\n"
         "    featureAngle 60;\n"
-        "    nRelaxIter 3;\n"
+        "    nRelaxIter 5;\n"
         "    nSmoothSurfaceNormals 1;\n"
         "    nSmoothNormals 3;\n"
         "    nSmoothThickness 10;\n"

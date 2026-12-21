@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Radiator Tube Analysis:\\Parametric CFD and Heat Transfer Correlation Study}
+\author{Radiator Tube Analysis Project}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report documents an open-source, reproducible workflow for evaluating radiator tube geometries using \textbf{CadQuery} for parametric CAD generation, \textbf{OpenFOAM 14} (\texttt{snappyHexMesh} and \texttt{foamRun}) for CFD simulation, and Python for automated post-processing and empirical correlation comparison. Baseline smooth flat-oval tubes and turbulated tubes are analyzed with a 50/50 water--ethylene glycol coolant under a constant wall temperature ($T_w$) boundary condition and compared against the Gnielinski and Dittus--Boelter correlations.
+\end{abstract}
+
+\section{History of Correlations and Research Gap}
+Automotive radiator sizing still relies heavily on classical, smooth-tube empirical correlations developed decades ago:
+\begin{itemize}
+    \item \textbf{Dittus--Boelter (1930):} A widely used power-law correlation for fully developed turbulent flow ($Re \gtrsim 10{,}000$) in smooth circular tubes. Simple and fast, but inaccurate in the transitional regime and insensitive to viscosity gradients or enhanced wall geometries.
+    \item \textbf{Sieder--Tate (1936):} Introduced a bulk-to-wall viscosity ratio $(\mu_b / \mu_w)^{0.14}$ to improve accuracy when fluid properties vary significantly across the boundary layer (relevant to cooled water--glycol mixtures).
+    \item \textbf{Petukhov (1970) and Gnielinski (1976):} Combined friction-factor coupling with Reynolds--Colburn analogy refinements to extend accurate smooth-tube predictions down to $Re \approx 3{,}000$ and across wide Prandtl-number ranges.
+    \item \textbf{Kays and London (\emph{Compact Heat Exchangers}):} Established the benchmark experimental database of Colburn $j$-factors and friction factors $f$ for compact heat-exchanger surfaces. While foundational, much of this data is decades old and predates modern brazed flat-oval automotive radiator tubes with discrete stamped nodules, angled ribs, and tight manufacturing tolerances.
+\end{itemize}
+In practice, relatively little open, reproducible data quantifies how modern internal turbulators trip flow at lower and transitional Reynolds numbers ($Re \approx 2{,}000$--$10{,}000$), how geometry parameters (nodule spacing, rib angle, aspect ratio) trade heat-transfer enhancement ($Nu/Nu_0$) against pressure-drop penalty ($f/f_0$), or how manufacturer claims compare against first-principles physics. This work aims to fill that gap on the coolant side with a portable, open-source CFD pipeline that can later be coupled with a companion air-side correlation study for rapid radiator design and sizing.
+
+\section{Workflow Overview}
+All geometries and simulation cases are stored within the repository directory structure so results remain portable and viewable directly in ParaView on Windows:
+\begin{enumerate}
+    \item \textbf{Parametric CAD (\texttt{geometry/tube\_geometry.py}):} Builds the actual 3D metal tube wall and internal turbulators in CadQuery (units in mm).
+    \item \textbf{Fluid Domain Inversion (\texttt{geometry/fluid\_domain.py}):} Subtracts turbulators from the interior void to extract the watertight CFD domain, exported in both mm and m (\texttt{fluid\_m.stl}).
+    \item \textbf{DOE Orchestration (\texttt{geometry/run\_doe.py}):} Provides a two-case verification mode and a configurable DOE sweep mode.
+    \item \textbf{Meshing (\texttt{mesh/generate\_mesh.py}):} Runs \texttt{blockMesh}, \texttt{snappyHexMesh}, \texttt{topoSet}/\texttt{createPatch} (splitting \texttt{inlet}, \texttt{outlet}, and \texttt{fluid} wall), and \texttt{checkMesh} inside OpenFOAM 14.
+    \item \textbf{CFD Solver (\texttt{run/run\_cfd.py}):} Runs steady-state \texttt{foamRun} (\texttt{incompressibleFluid}) with $k\text{--}\omega$ SST turbulence and passive-scalar temperature transport (\texttt{scalarTransport}).
+    \item \textbf{Post-Processing (\texttt{run/postprocess.py}, \texttt{run/plot\_correlations.py}):} Extracts patch-averaged pressure and temperature to compute $\Delta P$, Darcy friction factor $f$, heat transfer coefficient $h$, Nusselt number $Nu$, and correlation plots.
+\end{enumerate}
+
+\section{Governing Equations and Empirical Correlations}
+The working fluid is modeled as a 50/50 water--ethylene glycol mix at approximately $80^\circ\mathrm{C}$ ($\rho = 1015~\mathrm{kg/m^3}$, $\mu = 1.05\times 10^{-3}~\mathrm{Pa\cdot s}$, $c_p = 3580~\mathrm{J/(kg\cdot K)}$, $k = 0.415~\mathrm{W/(m\cdot K)}$, $Pr = 9.058$).
+
+\subsection{Hydraulic Diameter and Dimensionless Groups}
+\begin{equation}
+    D_h = \frac{4 A_c}{P_w}, \qquad
+    Re = \frac{\rho U D_h}{\mu}, \qquad
+    Pr = \frac{\mu c_p}{k}
+\end{equation}
+
+\subsection{Pressure Drop and Heat Transfer Extraction}
+The Darcy friction factor, total heat transfer rate, log-mean temperature difference (LMTD), convective heat transfer coefficient, and Nusselt number are computed as:
+\begin{equation}
+    f = \frac{\Delta P\,(D_h / L)}{\frac{1}{2}\rho U^2}, \qquad
+    Q = \dot{m} c_p (T_{\mathrm{in}} - T_{\mathrm{out}})
+\end{equation}
+\begin{equation}
+    \mathrm{LMTD} = \frac{(T_{\mathrm{in}} - T_w) - (T_{\mathrm{out}} - T_w)}{\ln\!\left(\frac{T_{\mathrm{in}} - T_w}{T_{\mathrm{out}} - T_w}\right)}, \qquad
+    h = \frac{Q}{A_w\,\mathrm{LMTD}}, \qquad
+    Nu = \frac{h D_h}{k}
+\end{equation}
+
+\subsection{Empirical Correlations}
+For fully developed turbulent flow in smooth tubes, the \textbf{Gnielinski} correlation uses the \textbf{Petukhov} friction factor:
+\begin{equation}
+    f_{\mathrm{Petukhov}} = \left(0.790 \ln Re - 1.64\right)^{-2}, \qquad
+    Nu_{\mathrm{Gnielinski}} = \frac{(f/8)(Re - 1000)Pr}{1 + 12.7(f/8)^{1/2}(Pr^{2/3} - 1)}
+\end{equation}
+For quick cooling-mode reference, the \textbf{Dittus--Boelter} correlation is:
+\begin{equation}
+    Nu_{\mathrm{DB}} = 0.023\,Re^{0.8}\,Pr^{0.3}
+\end{equation}
+
+\section{Results}
+\input{results_table.tex}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../run/cases/nusselt_vs_gnielinski.png}
+    \caption{OpenFOAM 14 CFD Nusselt numbers compared against the empirical Gnielinski and Dittus--Boelter correlations for 50/50 water--glycol ($Pr = 9.058$).}
+    \label{fig:nu_gnielinski}
+\end{figure}
+
+\section{CFD Risks and Lessons Learned}
+During verification on the baseline 20$\times$6 smooth flat-oval tube ($Re = 10{,}000$, $Pr = 9.058$), the following risks and modeling pitfalls were identified and mitigated:
+\begin{itemize}
+    \item \textbf{Bulk vs.\ Area-Average Temperature:} Using \texttt{areaAverage} for $T_{\mathrm{out}}$ over-weights slow, cold fluid near the wall and artificially inflated apparent $Nu$ by 3$\times$--5$\times$. Post-processing now uses mass-flow-weighted (\texttt{phi}-weighted) cup-mixing bulk temperature.
+    \item \textbf{Thermal Wall Modeling at High $Pr$:} OpenFOAM's passive \texttt{scalarTransport} utility lacked a thermal wall function (\texttt{alphatWallFunction}), causing molecular-only near-wall resistance and severe underprediction ($Nu = 40.14$ even on a $y^+ \approx 1$ mesh). Switching to the native OpenFOAM 14 \texttt{fluid} solver with \texttt{compressible::alphatWallFunction} ($Pr_t = 0.85$) brought the smooth-tube result to $Nu = 76.03$ ($Nu/Nu_{\mathrm{DB}} = 1.077$, $Nu/Nu_{\mathrm{Gnielinski,FD}} = 0.869$).
+    \item \textbf{Near-Wall Layer Resolution:} Coarse meshes without prism layers produced high skewness ($\sim$0.99) and failed to differentiate 30$^\circ$/45$^\circ$/60$^\circ$ turbulator angles. Absolute prism layers (10 layers, $y_1 = 0.025\,\mathrm{mm}$, expansion 1.2) lowered max skewness to 0.692 with 99.7\% face extrusion coverage.
+    \item \textbf{Iterative Convergence:} Early 100-iteration runs stopped with initial residuals of $10^{-3}$--$10^{-2}$. All cases must now satisfy \texttt{residualControl} $< 10^{-4}$ across $U$, $p_{\mathrm{rgh}}$, $h$, $k$, and $\omega$, verified via \texttt{run/plot\_residuals.py}.
+    \item \textbf{Remaining High-Risk Items to Track:} (1) Short tube length ($L/D_h \approx 11$--$15$) without an adiabatic hydrodynamic entry section; (2) nominal smooth $D_h$ and $A_w$ used for turbulated cases (true STL wetted area should also be tracked); (3) transitional flow behavior at $Re \le 5{,}000$ under $k\text{--}\omega$ SST; (4) constant fluid properties ($\mu, \rho, c_p, k$) ignoring temperature-dependent viscosity effects near a cooled wall (Sieder--Tate regime); and (5) explicit $y^+$ reporting via \texttt{foamRun -postProcess}.
+\end{itemize}
+
+\section{Notes and Next Steps}
+\begin{itemize}
+    \item \textbf{Coolant-Side Baseline Complete:} With the native OpenFOAM 14 \texttt{fluid} solver, 10-layer $y^+ \approx 1$ prism meshes, $L/D_h = 20$, and \texttt{phi}-weighted bulk temperature extraction, the workflow is ready to populate the full radiator tube DOE matrix.
+    \item \textbf{Future Work:} Evaluate additional cross-sections (circle, oval, rectangle, flat-oval aspect ratios), turbulator angles (30$^\circ$, 45$^\circ$, 60$^\circ$), continuous ribs, temperature-dependent coolant viscosity, and surface roughness models. Pair the resulting coolant-side correlations with a companion air-side project for full automotive radiator sizing.
+\end{itemize}
+
+\clearpage
+\appendix
+\section{Detailed CFD Case Results and Flow Visualizations}
+This appendix is intended to grow automatically as the DOE matrix expands. For each simulated case, record:
+\begin{itemize}
+    \item \textbf{Summary Data Table:} Geometry parameters ($W, H, t, L, D_h, L/D_h$), boundary conditions ($Re, Pr, U_{\mathrm{in}}, T_{\mathrm{in}}, T_w$), mesh statistics (cell count, prism layers, max skewness), pressure drop ($\Delta P$, $f_{\mathrm{Darcy}}$), heat transfer ($Q, h, Nu$), and correlation ratios ($Nu/Nu_{\mathrm{DB}}$, $Nu/Nu_{\mathrm{Gnielinski}}$).
+    \item \textbf{Residual Convergence Plot:} Log-scale initial residual history (\texttt{run/cases/<case>/residuals.png}) confirming $< 10^{-4}$ convergence across $U$, $p_{\mathrm{rgh}}$, $h$, $k$, and $\omega$.
+    \item \textbf{Cross-Sectional Flow Fields:} Mid-plane and transverse slice renders exported from ParaView showing velocity magnitude ($|U|$), temperature ($T$), and turbulent viscosity ratio ($\nu_t / \nu$).
+\end{itemize}
+
+% Placeholder for auto-generated per-case appendix sections:
+% \input{appendix_cases.tex}
+
+\end{document}
