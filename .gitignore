@@ -9,6 +9,6 @@ report/*.fdb_latexmk
 report/*.fls
 report/*.out
 report/*.toc
-report/*.pdf
+report/iso_*.pdf
 __pycache__/
 *.pyc
