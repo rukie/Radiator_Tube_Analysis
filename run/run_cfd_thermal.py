@@ -29,6 +29,7 @@ def write_thermal_cfd_setup(
     t_wall: float = 320.0,
     p_ref: float = 101325.0,
     end_time: int = 500,
+    laminar: bool = False,
 ) -> dict:
     dh_m = meta["metrics"]["hydraulic_diameter_m"]
     length_m = meta["tube"]["length"] * 0.001
@@ -63,16 +64,23 @@ def write_thermal_cfd_setup(
         + "}\n",
         encoding="utf-8",
     )
-    (case_dir / "constant" / "momentumTransport").write_text(
-        _foam_header("dictionary", "momentumTransport", "constant")
-        + "simulationType  RAS;\n\n"
-        + "RAS\n{\n"
-        + "    model           kOmegaSST;\n"
-        + "    turbulence      on;\n"
-        + "    printCoeffs     on;\n"
-        + "}\n",
-        encoding="utf-8",
-    )
+    if laminar:
+        (case_dir / "constant" / "momentumTransport").write_text(
+            _foam_header("dictionary", "momentumTransport", "constant")
+            + "simulationType  laminar;\n",
+            encoding="utf-8",
+        )
+    else:
+        (case_dir / "constant" / "momentumTransport").write_text(
+            _foam_header("dictionary", "momentumTransport", "constant")
+            + "simulationType  RAS;\n\n"
+            + "RAS\n{\n"
+            + "    model           kOmegaSST;\n"
+            + "    turbulence      on;\n"
+            + "    printCoeffs     on;\n"
+            + "}\n",
+            encoding="utf-8",
+        )
     (case_dir / "constant" / "fvModels").write_text(
         _foam_header("dictionary", "fvModels", "constant"),
         encoding="utf-8",
@@ -258,6 +266,12 @@ def main() -> None:
     parser.add_argument("case_dir", type=Path)
     parser.add_argument("--meta", type=Path, required=True)
     parser.add_argument("--re", type=float, default=10000.0)
+    parser.add_argument(
+        "--pr",
+        type=float,
+        default=None,
+        help="Override fluid Prandtl number (e.g. 1.0 for low-Pr laminar FD validation).",
+    )
     parser.add_argument("--end-time", type=int, default=500)
     parser.add_argument(
         "--n-procs",
@@ -265,12 +279,27 @@ def main() -> None:
         default=1,
         help="MPI subdomains for parallel foamRun (1 = serial; watch RAM per core).",
     )
+    parser.add_argument(
+        "--laminar",
+        action="store_true",
+        help="Use simulationType laminar instead of RAS kOmegaSST.",
+    )
     parser.add_argument("--run", action="store_true")
     args = parser.parse_args()
 
     meta = json.loads(args.meta.read_text(encoding="utf-8"))
     fluid = FluidProperties()
-    info = write_thermal_cfd_setup(args.case_dir, meta, fluid, reynolds=args.re, end_time=args.end_time)
+    if args.pr is not None:
+        # Override k so that Pr = mu * cp / k matches args.pr exactly
+        fluid.k = fluid.mu * fluid.cp / args.pr
+    info = write_thermal_cfd_setup(
+        args.case_dir,
+        meta,
+        fluid,
+        reynolds=args.re,
+        end_time=args.end_time,
+        laminar=args.laminar,
+    )
     if args.n_procs > 1:
         write_decompose_par_dict(args.case_dir, args.n_procs)
     print(

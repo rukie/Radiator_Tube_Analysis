@@ -1,4 +1,4 @@
-\documentclass[11pt]{article}
+\documentclass[11pt,oneside]{report}
 
 \usepackage[margin=0.85in]{geometry}
 \usepackage{amsmath, amssymb}
@@ -8,18 +8,22 @@
 \usepackage{tikz}
 \usepackage{hyperref}
 
-\title{Radiator Tube Analysis:\\Parametric CFD and Heat Transfer Correlation Study}
+\title{Internal Convection in Radiator Tubes:\\Parametric CFD, Aspect-Ratio Effects, and Correlation Verification}
 \author{Radiator Tube Analysis Project}
 \date{\today}
 
 \begin{document}
 \maketitle
 
-\begin{abstract}
-This report documents an open-source, reproducible workflow for evaluating radiator tube geometries using \textbf{CadQuery} for parametric CAD generation, \textbf{OpenFOAM 14} (\texttt{snappyHexMesh} and \texttt{foamRun}) for CFD simulation, and Python for automated post-processing and empirical correlation comparison. Baseline smooth flat-oval tubes and turbulated tubes are analyzed with a 50/50 water--ethylene glycol coolant under a constant wall temperature ($T_w$) boundary condition and compared against the Gnielinski and Dittus--Boelter correlations.
-\end{abstract}
+\chapter*{Executive Summary}
+\addcontentsline{toc}{chapter}{Executive Summary}
+This engineering reference monograph documents an open-source, reproducible workflow for evaluating internal coolant-side convection in automotive radiator tubes using \textbf{CadQuery} for parametric CAD generation, \textbf{OpenFOAM 14} (\texttt{snappyHexMesh} and \texttt{foamRun}) for CFD simulation, and Python for automated post-processing and empirical correlation comparison.
 
-\section{History of Correlations and Research Gap}
+Scope is intentionally focused on \textbf{tube internal convection} (with air-side external convection deferred to a companion study). Baseline smooth circular and flat-oval tubes, aspect-ratio sweeps ($AR = 1\text{--}16$ at constant $D_h$), and turbulated tubes are evaluated under constant wall temperature ($T_w$) conditions against classical laminar and turbulent correlations (Shah \& London, Hausen, Dittus--Boelter, Petukhov, and Gnielinski).
+
+\tableofcontents
+
+\chapter{History of Correlations and Research Gap}
 Automotive radiator sizing still relies heavily on classical, smooth-tube empirical correlations developed decades ago:
 \begin{itemize}
     \item \textbf{Dittus--Boelter (1930):} A widely used power-law correlation for fully developed turbulent flow ($Re \gtrsim 10{,}000$) in smooth circular tubes. Simple and fast, but inaccurate in the transitional regime and insensitive to viscosity gradients or enhanced wall geometries.
@@ -29,6 +33,9 @@ Automotive radiator sizing still relies heavily on classical, smooth-tube empiri
 \end{itemize}
 In practice, relatively little open, reproducible data quantifies how modern internal turbulators trip flow at lower and transitional Reynolds numbers ($Re \approx 2{,}000$--$10{,}000$), how geometry parameters (nodule spacing, rib angle, aspect ratio) trade heat-transfer enhancement ($Nu/Nu_0$) against pressure-drop penalty ($f/f_0$), or how manufacturer claims compare against first-principles physics. This work aims to fill that gap on the coolant side with a portable, open-source CFD pipeline that can later be coupled with a companion air-side correlation study for rapid radiator design and sizing.
 
+\include{chapters/02_correlations}
+
+\chapter{Workflow and Parametric Geometry}
 \section{Workflow Overview}
 All geometries and simulation cases are stored within the repository directory structure so results remain portable and viewable directly in ParaView on Windows:
 \begin{enumerate}
@@ -139,7 +146,8 @@ For quick cooling-mode reference, the \textbf{Dittus--Boelter} correlation is:
     Nu_{\mathrm{DB}} = 0.023\,Re^{0.8}\,Pr^{0.3}
 \end{equation}
 
-\section{Results}
+\chapter{Results and Validation}
+\section{Summary Results}
 \input{results_table.tex}
 
 \begin{figure}[htbp]
@@ -149,6 +157,9 @@ For quick cooling-mode reference, the \textbf{Dittus--Boelter} correlation is:
     \label{fig:nu_gnielinski}
 \end{figure}
 
+\include{chapters/04_aspect_ratio}
+
+\chapter{CFD Risks, Lessons Learned, and Next Steps}
 \section{CFD Risks and Lessons Learned}
 During verification on the baseline 20$\times$6 smooth flat-oval tube ($Re = 10{,}000$, $Pr = 9.058$), the following risks and modeling pitfalls were identified and mitigated:
 \begin{itemize}
@@ -167,7 +178,7 @@ During verification on the baseline 20$\times$6 smooth flat-oval tube ($Re = 10{
 
 \clearpage
 \appendix
-\section{Detailed CFD Case Results and Flow Visualizations}
+\chapter{Detailed CFD Case Results and Flow Visualizations}
 This appendix is intended to grow automatically as the DOE matrix expands. For each simulated case, record:
 \begin{itemize}
     \item \textbf{Summary Data Table:} Geometry parameters ($W, H, t, L, D_h, L/D_h$), boundary conditions ($Re, Pr, U_{\mathrm{in}}, T_{\mathrm{in}}, T_w$), mesh statistics (cell count, prism layers, max skewness), pressure drop ($\Delta P$, $f_{\mathrm{Darcy}}$), heat transfer ($Q, h, Nu$), and correlation ratios ($Nu/Nu_{\mathrm{DB}}$, $Nu/Nu_{\mathrm{Gnielinski}}$).

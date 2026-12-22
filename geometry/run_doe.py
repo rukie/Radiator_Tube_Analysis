@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import math
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -71,6 +72,49 @@ def build_verification_cases() -> list[CaseSpec]:
             ),
         ),
     ]
+
+
+def build_aspect_ratio_cases(
+    target_dh_mm: float = 10.0,
+    aspect_ratios: tuple[int, ...] = (1, 2, 4, 8, 12, 16),
+    wall_thickness_mm: float = 0.6,
+) -> list[CaseSpec]:
+    """
+    Smooth flat-oval sweep holding inner hydraulic diameter (Dh) constant
+    across inner aspect ratios (W_inner / H_inner).
+
+    For a flat oval (stadium) with inner height H and inner width W = AR * H:
+        Dh = H * (4*(AR - 1) + pi) / (2*(AR - 1) + pi)
+    Solving for H gives an exact match to ``target_dh_mm`` for any AR >= 1
+    (AR = 1 is a circle; AR -> inf approaches parallel plates, H -> Dh / 2).
+    """
+    cases: list[CaseSpec] = []
+    for ar in aspect_ratios:
+        if ar < 1:
+            raise ValueError(f"Aspect ratio must be >= 1, got {ar}")
+        if ar == 1:
+            tube = TubeParams(
+                shape="circle",
+                outer_width=target_dh_mm + 2.0 * wall_thickness_mm,
+                outer_height=target_dh_mm + 2.0 * wall_thickness_mm,
+                wall_thickness=wall_thickness_mm,
+                length=200.0,
+            )
+            name = f"ar_01_circle_dh{target_dh_mm:g}_smooth"
+        else:
+            s = float(ar - 1)
+            inner_h = target_dh_mm * (2.0 * s + math.pi) / (4.0 * s + math.pi)
+            inner_w = ar * inner_h
+            tube = TubeParams(
+                shape="flat_oval",
+                outer_width=round(inner_w + 2.0 * wall_thickness_mm, 4),
+                outer_height=round(inner_h + 2.0 * wall_thickness_mm, 4),
+                wall_thickness=wall_thickness_mm,
+                length=200.0,
+            )
+            name = f"ar_{ar:02d}_flat_oval_dh{target_dh_mm:g}_smooth"
+        cases.append(CaseSpec(name=name, tube=tube, turb=TurbulatorParams(kind="none")))
+    return cases
 
 
 def build_doe_cases() -> list[CaseSpec]:
@@ -144,9 +188,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate radiator tube verification or DOE geometries.")
     parser.add_argument(
         "--mode",
-        choices=("verify", "doe"),
+        choices=("verify", "doe", "aspect-ratio"),
         default="verify",
-        help="Run 'verify' (1 smooth + 1 turbulated) or 'doe' (parameter sweep).",
+        help="Run 'verify', 'doe', or 'aspect-ratio' (constant-Dh flat-oval sweep).",
+    )
+    parser.add_argument(
+        "--dh",
+        type=float,
+        default=10.0,
+        help="Target inner hydraulic diameter in mm for --mode aspect-ratio (default: 10.0).",
     )
     parser.add_argument(
         "--out",
@@ -168,7 +218,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    cases = build_verification_cases() if args.mode == "verify" else build_doe_cases()
+    if args.mode == "verify":
+        cases = build_verification_cases()
+    elif args.mode == "aspect-ratio":
+        cases = build_aspect_ratio_cases(target_dh_mm=args.dh)
+    else:
+        cases = build_doe_cases()
     run_cases(cases, args.out, l_over_dh=args.l_over_dh, fixed_length_mm=args.length)
 
 
