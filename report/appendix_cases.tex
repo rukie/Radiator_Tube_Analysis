@@ -8,18 +8,72 @@
 \toprule
 Run \# & Case Directory Name \\
 \midrule
-1 & \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re10k} \\
-2 & \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re1000} \\
-3 & \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re10k} \\
-4 & \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re10k} \\
-5 & \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re10k} \\
+1 & \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re1000} \\
+2 & \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re10k} \\
+3 & \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re20k} \\
+4 & \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re5k} \\
+5 & \texttt{doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re10k} \\
+6 & \texttt{doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re5k} \\
+7 & \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re1000} \\
+8 & \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re10k} \\
+9 & \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re20k} \\
+10 & \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re3k} \\
+11 & \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re5k} \\
+12 & \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re1000} \\
+13 & \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re10k} \\
+14 & \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re20k} \\
+15 & \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re5k} \\
+16 & \texttt{doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re10k} \\
+17 & \texttt{doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re5k} \\
+18 & \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re1000} \\
+19 & \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re10k} \\
+20 & \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re20k} \\
+21 & \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re3k} \\
+22 & \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re5k} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \clearpage
 
-\subsection{Run 1: doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re10k}
+\subsection{Run 1: doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re1000}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 1000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 7.920 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 23.00 & $f_{\mathrm{Darcy}}$ & 0.13281 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 355.042 \\
+$Q$ (W) & 200.72 & $h$ (W/m$^2$K) & 785.1 \\
+$Nu$ & 14.98 & $Nu_{\mathrm{DB}}$ & 11.19 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 0.00 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re1000/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re1000}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re1000/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re1000}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re1000/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re1000}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 2: doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re10k}
 \begin{table}[H]
 \centering
 \small
@@ -56,7 +110,155 @@ $Nu_{\mathrm{Gnielinski,FD}}$ & 87.52 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.5
 
 \clearpage
 
-\subsection{Run 2: doe\_flat\_oval\_20x6\_smooth\_L20\_re1000}
+\subsection{Run 3: doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re20k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 20000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 7.920 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 1737.00 & $f_{\mathrm{Darcy}}$ & 0.02508 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 358.172 \\
+$Q$ (W) & 1480.10 & $h$ (W/m$^2$K) & 5550.5 \\
+$Nu$ & 105.93 & $Nu_{\mathrm{DB}}$ & 122.93 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 164.06 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.646 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re20k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re20k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re20k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re20k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re20k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re20k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 4: doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re5k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 5000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 7.920 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 202.00 & $f_{\mathrm{Darcy}}$ & 0.04666 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 358.125 \\
+$Q$ (W) & 379.54 & $h$ (W/m$^2$K) & 1424.2 \\
+$Nu$ & 27.18 & $Nu_{\mathrm{DB}}$ & 40.55 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 44.26 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.614 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re5k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re5k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_20x6_nodules_45deg_L20_re5k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_20x6\_nodules\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 5: doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re10k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 10000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 7.920 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 614.00 & $f_{\mathrm{Darcy}}$ & 0.03546 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 358.092 \\
+$Q$ (W) & 772.44 & $h$ (W/m$^2$K) & 2899.7 \\
+$Nu$ & 55.34 & $Nu_{\mathrm{DB}}$ & 70.60 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 87.52 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.632 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_ribs_45deg_L20_re10k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re10k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_ribs_45deg_L20_re10k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re10k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_20x6_ribs_45deg_L20_re10k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re10k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 6: doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re5k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 5000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 7.920 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 208.00 & $f_{\mathrm{Darcy}}$ & 0.04804 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 357.900 \\
+$Q$ (W) & 425.08 & $h$ (W/m$^2$K) & 1599.8 \\
+$Nu$ & 30.53 & $Nu_{\mathrm{DB}}$ & 40.55 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 44.26 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.690 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_ribs_45deg_L20_re5k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_ribs_45deg_L20_re5k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_20x6_ribs_45deg_L20_re5k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_20x6\_ribs\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 7: doe\_flat\_oval\_20x6\_smooth\_L20\_re1000}
 \begin{table}[H]
 \centering
 \small
@@ -93,7 +295,7 @@ $Nu_{\mathrm{Gnielinski,FD}}$ & 0.00 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & -- \
 
 \clearpage
 
-\subsection{Run 3: doe\_flat\_oval\_20x6\_smooth\_L20\_re10k}
+\subsection{Run 8: doe\_flat\_oval\_20x6\_smooth\_L20\_re10k}
 \begin{table}[H]
 \centering
 \small
@@ -130,7 +332,155 @@ $Nu_{\mathrm{Gnielinski,FD}}$ & 87.52 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.8
 
 \clearpage
 
-\subsection{Run 4: doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re10k}
+\subsection{Run 9: doe\_flat\_oval\_20x6\_smooth\_L20\_re20k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 20000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 7.920 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 2031.00 & $f_{\mathrm{Darcy}}$ & 0.02932 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 357.565 \\
+$Q$ (W) & 1971.58 & $h$ (W/m$^2$K) & 7452.5 \\
+$Nu$ & 142.22 & $Nu_{\mathrm{DB}}$ & 122.93 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 164.06 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.867 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re20k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re20k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re20k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re20k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re20k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re20k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 10: doe\_flat\_oval\_20x6\_smooth\_L20\_re3k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 3000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 7.920 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 97.00 & $f_{\mathrm{Darcy}}$ & 0.06224 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 356.695 \\
+$Q$ (W) & 401.40 & $h$ (W/m$^2$K) & 1534.9 \\
+$Nu$ & 29.29 & $Nu_{\mathrm{DB}}$ & 26.95 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 24.53 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 1.194 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re3k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re3k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re3k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re3k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re3k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re3k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 11: doe\_flat\_oval\_20x6\_smooth\_L20\_re5k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 5000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 7.920 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 213.00 & $f_{\mathrm{Darcy}}$ & 0.04920 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 357.052 \\
+$Q$ (W) & 596.74 & $h$ (W/m$^2$K) & 2271.0 \\
+$Nu$ & 43.34 & $Nu_{\mathrm{DB}}$ & 40.55 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 44.26 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.979 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re5k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re5k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_20x6_smooth_L20_re5k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_20x6\_smooth\_L20\_re5k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 12: doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re1000}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 1000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 12.00 & $f_{\mathrm{Darcy}}$ & 0.13072 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 354.949 \\
+$Q$ (W) & 253.30 & $h$ (W/m$^2$K) & 583.1 \\
+$Nu$ & 15.28 & $Nu_{\mathrm{DB}}$ & 11.19 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 0.00 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re1000/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re1000}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re1000/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re1000}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re1000/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re1000}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 13: doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re10k}
 \begin{table}[H]
 \centering
 \small
@@ -167,7 +517,192 @@ $Nu_{\mathrm{Gnielinski,FD}}$ & 87.52 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.5
 
 \clearpage
 
-\subsection{Run 5: doe\_flat\_oval\_24x8\_smooth\_L20\_re10k}
+\subsection{Run 14: doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re20k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 20000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 971.00 & $f_{\mathrm{Darcy}}$ & 0.02644 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 358.111 \\
+$Q$ (W) & 1894.58 & $h$ (W/m$^2$K) & 4179.3 \\
+$Nu$ & 109.55 & $Nu_{\mathrm{DB}}$ & 122.93 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 164.06 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.668 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re20k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re20k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re20k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re20k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re20k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re20k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 15: doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re5k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 5000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 111.00 & $f_{\mathrm{Darcy}}$ & 0.04837 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 357.794 \\
+$Q$ (W) & 553.13 & $h$ (W/m$^2$K) & 1225.2 \\
+$Nu$ & 32.12 & $Nu_{\mathrm{DB}}$ & 40.55 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 44.26 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.726 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re5k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re5k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_nodules_45deg_L20_re5k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_nodules\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 16: doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re10k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 10000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 331.00 & $f_{\mathrm{Darcy}}$ & 0.03606 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 357.963 \\
+$Q$ (W) & 1021.51 & $h$ (W/m$^2$K) & 2257.7 \\
+$Nu$ & 59.18 & $Nu_{\mathrm{DB}}$ & 70.60 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 87.52 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.676 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_ribs_45deg_L20_re10k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re10k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_ribs_45deg_L20_re10k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re10k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_ribs_45deg_L20_re10k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re10k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 17: doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re5k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 5000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 113.00 & $f_{\mathrm{Darcy}}$ & 0.04924 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 357.640 \\
+$Q$ (W) & 591.74 & $h$ (W/m$^2$K) & 1313.4 \\
+$Nu$ & 34.43 & $Nu_{\mathrm{DB}}$ & 40.55 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 44.26 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.778 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_ribs_45deg_L20_re5k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_ribs_45deg_L20_re5k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_ribs_45deg_L20_re5k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_ribs\_45deg\_L20\_re5k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 18: doe\_flat\_oval\_24x8\_smooth\_L20\_re1000}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 1000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 12.00 & $f_{\mathrm{Darcy}}$ & 0.13072 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 354.124 \\
+$Q$ (W) & 294.67 & $h$ (W/m$^2$K) & 686.3 \\
+$Nu$ & 17.99 & $Nu_{\mathrm{DB}}$ & 11.19 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 0.00 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re1000/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re1000}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re1000/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re1000}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re1000/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re1000}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 19: doe\_flat\_oval\_24x8\_smooth\_L20\_re10k}
 \begin{table}[H]
 \centering
 \small
@@ -200,6 +735,117 @@ $Nu_{\mathrm{Gnielinski,FD}}$ & 87.52 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.8
 \centering
 \includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re10k/residuals.png}
 \caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re10k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 20: doe\_flat\_oval\_24x8\_smooth\_L20\_re20k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 20000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 1083.00 & $f_{\mathrm{Darcy}}$ & 0.02949 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 357.586 \\
+$Q$ (W) & 2421.13 & $h$ (W/m$^2$K) & 5377.7 \\
+$Nu$ & 140.96 & $Nu_{\mathrm{DB}}$ & 122.93 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 164.06 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 0.859 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re20k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re20k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re20k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re20k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re20k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re20k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 21: doe\_flat\_oval\_24x8\_smooth\_L20\_re3k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 3000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 52.00 & $f_{\mathrm{Darcy}}$ & 0.06294 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 356.630 \\
+$Q$ (W) & 506.99 & $h$ (W/m$^2$K) & 1140.5 \\
+$Nu$ & 29.89 & $Nu_{\mathrm{DB}}$ & 26.95 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 24.53 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 1.219 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re3k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re3k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re3k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re3k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re3k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re3k}.}
+\end{figure}
+
+\clearpage
+
+\subsection{Run 22: doe\_flat\_oval\_24x8\_smooth\_L20\_re5k}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr lr}
+\toprule
+$Re$ & 5000 & $Pr$ & 9.058 \\
+$D_h$ (mm) & 10.878 & $L/D_h$ & 20.0 \\
+$\Delta P$ (Pa) & 114.00 & $f_{\mathrm{Darcy}}$ & 0.04967 \\
+$T_{\mathrm{in}}$ (K) & 360.000 & $T_{\mathrm{out,bulk}}$ (K) & 356.985 \\
+$Q$ (W) & 755.98 & $h$ (W/m$^2$K) & 1692.6 \\
+$Nu$ & 44.36 & $Nu_{\mathrm{DB}}$ & 40.55 \\
+$Nu_{\mathrm{Gnielinski,FD}}$ & 44.26 & $Nu / Nu_{\mathrm{Gnielinski,FD}}$ & 1.002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re5k/slice_centerline.png}
+\caption{Top-down centerline slice ($y = 0$, $x$ vs.\ $z$) velocity magnitude and temperature for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re5k/slice_side.png}
+\caption{Side-elevation slice ($x = 0$, $y$ vs.\ $z$) showing boundary layer and nodule depth for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re5k}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../run/cases/doe_flat_oval_24x8_smooth_L20_re5k/residuals.png}
+\caption{Initial residual convergence history for \texttt{doe\_flat\_oval\_24x8\_smooth\_L20\_re5k}.}
 \end{figure}
 
 \clearpage
