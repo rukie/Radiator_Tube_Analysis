@@ -37,8 +37,8 @@ All geometries and simulation cases are stored within the repository directory s
     \item \textbf{Fluid Domain Inversion (\texttt{geometry/fluid\_domain.py}):} Subtracts turbulators from the interior void to extract the watertight CFD domain, exported in both mm and m (\texttt{fluid\_m.stl}).
     \item \textbf{DOE Orchestration (\texttt{geometry/run\_doe.py}):} Provides a two-case verification mode and a configurable DOE sweep mode.
     \item \textbf{Meshing (\texttt{mesh/generate\_mesh.py}):} Runs \texttt{blockMesh}, \texttt{snappyHexMesh}, \texttt{topoSet}/\texttt{createPatch} (splitting \texttt{inlet}, \texttt{outlet}, and \texttt{fluid} wall), and \texttt{checkMesh} inside OpenFOAM 14.
-    \item \textbf{CFD Solver (\texttt{run/run\_cfd\_thermal.py}, \texttt{run/run\_flow\_doe.py}):} Runs steady-state OpenFOAM 14 native \texttt{fluid} solver (\texttt{heRhoThermo} + \texttt{rhoConst}) with \texttt{laminar} or $k\text{--}\omega$ SST turbulence and \texttt{compressible::alphatWallFunction} ($Pr_t = 0.85$), reusing \texttt{polyMesh} across Reynolds/Prandtl sweeps.
-    \item \textbf{Post-Processing (\texttt{run/postprocess.py}, \texttt{run/validate\_laminar\_ar.py}):} Extracts \texttt{phi}-weighted bulk temperatures and high-precision (\texttt{writePrecision 10}) patch pressures to compute $\Delta P$, Darcy friction factor $f$, $h$, $Nu$, and correlation ratios without intermediate rounding.
+    \item \textbf{CFD Solver (\texttt{run/run\_cfd\_thermal.py}, \texttt{run/run\_flow\_doe.py}):} Runs steady-state OpenFOAM 14 native \texttt{fluid} solver (\texttt{heRhoThermo} + \texttt{rhoConst}\footnote{\texttt{heRhoThermo} with \texttt{rhoConst} solves the full sensible-enthalpy energy equation for a constant-density liquid, enabling native thermal wall functions that passive scalar transport lacks.}) with \texttt{laminar} or $k\text{--}\omega$ SST turbulence and \texttt{compressible::alphatWallFunction} ($Pr_t = 0.85$\footnote{Turbulent Prandtl number $Pr_t = \nu_t / \alpha_t$ relates turbulent momentum diffusivity to turbulent thermal diffusivity inside the wall function; $0.85$ is the standard value for liquids and gases in internal duct flow.}), reusing \texttt{polyMesh} across Reynolds/Prandtl sweeps.
+    \item \textbf{Post-Processing (\texttt{run/postprocess.py}, \texttt{run/validate\_laminar\_ar.py}):} Extracts \texttt{phi}-weighted bulk temperatures\footnote{In OpenFOAM, \texttt{phi} is the face mass flux; weighting patch temperature by \texttt{phi} computes the true thermodynamic cup-mixing bulk temperature rather than a geometric area average.} and high-precision (\texttt{writePrecision 10}\footnote{\texttt{writePrecision 10} writes 10 significant digits to field files so small pressure drops ($\sim 1\text{--}10\,\text{Pa}$) are not rounded to integers around the $101{,}325\,\text{Pa}$ reference pressure.}) patch pressures to compute $\Delta P$, Darcy friction factor $f$, $h$, $Nu$, and correlation ratios without intermediate rounding.
 \end{enumerate}
 
 \section{Tube Geometry Definitions}
@@ -111,9 +111,37 @@ In addition to smooth baseline tubes, the workflow generates two primary interna
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{../run/cases/nusselt_vs_gnielinski.png}
-    \caption{OpenFOAM 14 CFD Nusselt numbers compared against the empirical Gnielinski and Dittus--Boelter correlations for 50/50 water--glycol ($Pr = 9.058$).}
-    \label{fig:nu_gnielinski}
+    \includegraphics[width=0.92\textwidth]{fig_nu_vs_re.png}
+    \caption{Nusselt number ($Nu$) versus Reynolds number ($Re$) across tube shapes, aspect ratios, and internal turbulators, compared against Gnielinski FD and Dittus--Boelter.}
+    \label{fig:nu_vs_re}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{fig_h_vs_re.png}
+    \caption{Convective heat transfer coefficient ($h$) versus Reynolds number ($Re$). Small hydraulic diameter ($20\times 1\,\text{mm}$, $D_h = 1.92\,\text{mm}$) drives dramatically higher $h$ at the same $Re$.}
+    \label{fig:h_vs_re}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{fig_f_vs_re.png}
+    \caption{Darcy friction factor ($f$) versus Reynolds number ($Re$) across smooth shapes, aspect ratios, and enhanced tubes.}
+    \label{fig:f_vs_re}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{fig_dp_vs_re.png}
+    \caption{Static pressure drop ($\Delta P$) versus Reynolds number ($Re$) at $L/D_h = 20$.}
+    \label{fig:dp_vs_re}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{fig_correlation_parity.png}
+    \caption{Correlation validation parity plot comparing classical predicted Nusselt numbers (Hausen developing laminar, Shah \& London FD, and Gnielinski turbulent) against OpenFOAM 14 CFD results.}
+    \label{fig:corr_parity}
 \end{figure}
 
 \include{chapters/04_aspect_ratio}
