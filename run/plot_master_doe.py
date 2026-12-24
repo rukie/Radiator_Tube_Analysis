@@ -35,7 +35,9 @@ SERIES_MAP = {
     "ar_20_flat_oval_dh10_smooth": ("Flat Oval AR=20 (Dh=10)", "#e377c2", ">", "--"),
     "mdoe_flat_oval_20x6_nodules_45deg": ("Flat Oval 20x6 (Nodules 45 deg)", "#17becf", "P", "-."),
     "mdoe_flat_oval_20x6_ribs_45deg": ("Flat Oval 20x6 (Ribs 45 deg)", "#bcbd22", "X", "-."),
-    "mdoe_auto_20x1_smooth": ("Auto Flat Oval 20x1 (Dh=1.92)", "#000000", "*", ":"),
+    "mdoe_auto_20x1_smooth": ("Auto Flat Oval 20x1 (Smooth)", "#000000", "*", ":"),
+    "mdoe_auto_20x1_nodules_45deg": ("Auto Flat Oval 20x1 (Nodules 45 deg)", "#006400", "P", "--"),
+    "mdoe_auto_20x1_ribs_45deg": ("Auto Flat Oval 20x1 (Ribs 45 deg)", "#8b0000", "X", "-."),
 }
 
 
@@ -153,6 +155,46 @@ def plot_correlation_parity(grouped: dict[str, list[dict]]) -> None:
     print(f"Wrote {out_path}")
 
 
+def plot_auto_comparison(grouped: dict[str, list[dict]]) -> None:
+    """Dedicated 2-panel comparison for production 20x1 mm automotive tubes: Nu and PEC."""
+    smooth = {p["Re"]: p for p in grouped.get("mdoe_auto_20x1_smooth", [])}
+    nod = {p["Re"]: p for p in grouped.get("mdoe_auto_20x1_nodules_45deg", [])}
+    ribs = {p["Re"]: p for p in grouped.get("mdoe_auto_20x1_ribs_45deg", [])}
+    res = sorted(set(smooth) & set(nod) & set(ribs))
+    if not res:
+        return
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.6))
+    ax1.plot(res, [smooth[r]["Nu"] for r in res], "k-o", linewidth=1.8, label="20x1 Smooth Baseline")
+    ax1.plot(res, [nod[r]["Nu"] for r in res], color="#006400", marker="P", linestyle="--", linewidth=1.8, label="20x1 Nodules 45 deg (e=0.25 mm)")
+    ax1.plot(res, [ribs[r]["Nu"] for r in res], color="#8b0000", marker="X", linestyle="-.", linewidth=1.8, label="20x1 Ribs 45 deg (e=0.25 mm)")
+    ax1.set_xscale("log")
+    ax1.set_xlabel("Reynolds Number, Re (-)", fontsize=10.5)
+    ax1.set_ylabel("Nusselt Number, Nu (-)", fontsize=10.5)
+    ax1.set_title("Heat Transfer (Nu) vs. Re", fontsize=11, fontweight="bold")
+    ax1.grid(True, which="both", linestyle=":", alpha=0.5)
+
+    pec_nod = [(nod[r]["Nu"] / smooth[r]["Nu"]) / ((nod[r]["f_darcy"] / smooth[r]["f_darcy"]) ** (1.0 / 3.0)) for r in res]
+    pec_rib = [(ribs[r]["Nu"] / smooth[r]["Nu"]) / ((ribs[r]["f_darcy"] / smooth[r]["f_darcy"]) ** (1.0 / 3.0)) for r in res]
+    ax2.axhline(1.0, color="k", linestyle=":", linewidth=1.2, label="Smooth Baseline (PEC = 1.0)")
+    ax2.plot(res, pec_nod, color="#006400", marker="P", linestyle="--", linewidth=1.8, label="Nodules 45 deg PEC")
+    ax2.plot(res, pec_rib, color="#8b0000", marker="X", linestyle="-.", linewidth=1.8, label="Ribs 45 deg PEC")
+    ax2.set_xscale("log")
+    ax2.set_xlabel("Reynolds Number, Re (-)", fontsize=10.5)
+    ax2.set_ylabel("Thermal Performance Factor, PEC (-)", fontsize=10.5)
+    ax2.set_title("PEC = (Nu/Nu0) / (f/f0)^(1/3)", fontsize=11, fontweight="bold")
+    ax2.grid(True, which="both", linestyle=":", alpha=0.5)
+
+    handles, labels = ax1.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, -0.06), ncol=3, frameon=True, fontsize=9)
+    fig.suptitle("Production Automotive 20x1 mm Flat-Oval Tube: Smooth vs. Nodules vs. Ribs", fontsize=12, fontweight="bold", y=1.02)
+    fig.tight_layout()
+    out_path = REPORT_DIR / "fig_auto_20x1_comparison.png"
+    fig.savefig(out_path, dpi=220, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Wrote {out_path}")
+
+
 def main() -> None:
     grouped = load_master_series()
     plot_metric_vs_re(grouped, "h_W_m2K", "Heat Transfer Coefficient, h (W/m^2-K)", "Convective Heat Transfer Coefficient vs. Reynolds Number", "fig_h_vs_re.png", log_y=True)
@@ -160,6 +202,7 @@ def main() -> None:
     plot_metric_vs_re(grouped, "Nu", "Nusselt Number, Nu (-)", "Nusselt Number vs. Reynolds Number (Master DOE)", "fig_nu_vs_re.png", log_y=True, add_correlations=True)
     plot_metric_vs_re(grouped, "dP_Pa", "Pressure Drop, dP (Pa)", "Pressure Drop vs. Reynolds Number (L/Dh = 20)", "fig_dp_vs_re.png", log_y=True)
     plot_correlation_parity(grouped)
+    plot_auto_comparison(grouped)
 
 
 if __name__ == "__main__":

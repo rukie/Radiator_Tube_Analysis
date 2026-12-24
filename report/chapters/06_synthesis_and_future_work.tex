@@ -19,6 +19,39 @@
     \item \textbf{Precision and Convergence Hygiene:} Increasing OpenFOAM \texttt{writePrecision} from $6$ to $10$ eliminated $1\,\text{Pa}$ pressure quantization around $p_{\text{ref}} = 101{,}325\,\text{Pa}$ (yielding exact sub-millipascal $\Delta P$ such as $156.6993\,\text{Pa}$ and $619.7925\,\text{Pa}$), and raising default \texttt{endTime} to $1500$ prevented premature termination in turbulated wakes.
 \end{enumerate}
 
+\section{Production Automotive $20\times 1\,\text{mm}$ Enhancement: Ribs vs.\ Nodules}
+To evaluate internal enhancement directly at production radiator scale ($D_h = 1.924\,\text{mm}$, $AR = 20$, $e = 0.25\,\text{mm}$, $e/H_i = 0.25$, $p/e = 16$), $45^\circ$ square nodules and $45^\circ$ continuous ribs were simulated across $Re = 500\text{--}10{,}000$ (Table~\ref{tab:auto-20x1-turb} and Figure~\ref{fig:auto_20x1_comp}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Production $20\times 1\,\text{mm}$ automotive flat-oval tube comparison ($L/D_h = 20$, $Pr = 9.058$, $e = 0.25\,\text{mm}$).}
+    \label{tab:auto-20x1-turb}
+    \begin{tabular}{rccc}
+        \toprule
+        $Re$ & Smooth ($Nu$ / $f_D$) & Nodules $45^\circ$ ($Nu$ / $f_D$) & Ribs $45^\circ$ ($Nu$ / $f_D$) \\
+        \midrule
+        500 (lam)   & 9.84 / 0.2135  & 13.58 / 0.2273 & 20.43 / 0.2382 \\
+        1,000 (lam) & 10.72 / 0.1233 & 17.01 / 0.1341 & 26.41 / 0.1399 \\
+        2,000 (lam) & 11.84 / 0.0763 & 22.73 / 0.0871 & 33.61 / 0.0888 \\
+        5,000 (SST) & 31.41 / 0.0460 & 46.72 / 0.0532 & 55.81 / 0.0549 \\
+        10,000 (SST)& 57.90 / 0.0345 & 101.77 / 0.0401 & 94.95 / 0.0440 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig_auto_20x1_comparison.png}
+    \caption{Production $20\times 1\,\text{mm}$ automotive tube comparison: Nusselt number ($Nu$) and Thermal Performance Factor $PEC = (Nu/Nu_0)/(f/f_0)^{1/3}$ versus Reynolds number.}
+    \label{fig:auto_20x1_comp}
+\end{figure}
+
+\textbf{Thermal vs.\ Manufacturing Trade-Off:}
+\begin{itemize}
+    \item \textbf{Flow-regime crossover:} In laminar and transitional flow ($Re = 500\text{--}5{,}000$), continuous $45^\circ$ ribs significantly outperform discrete nodules ($2.1\times\text{--}2.8\times$ smooth $Nu$ for only $+12\text{--}19\%$ friction penalty) by sustaining organized cross-channel secondary swirl. At $Re = 10{,}000$, discrete $45^\circ$ nodules overtake ribs ($Nu = 101.77$ vs.\ $94.95$, $h = 21{,}956\,\text{W/(m}^2\text{K)}$) with lower friction penalty ($+16\%$ vs.\ $+27\%$).
+    \item \textbf{Fin braze contact area and manufacturability:} In brazed aluminum radiators, external louvered air-side fins are brazed directly to the flat outer tube walls. Stamping discrete nodules/dimples preserves the majority of the outer flat contact area for strong braze fillets and low thermal contact resistance, whereas continuous stamped ribs create long exterior grooves that reduce fin-to-tube contact area and are harder to roll-form cleanly in thin ($0.20\text{--}0.40\,\text{mm}$) clad-aluminum strip.
+\end{itemize}
+
 \section{Future Research Directions}
 \begin{itemize}
     \item \textbf{High-Aspect-Ratio Pressure Drop and Parallel-Plate Limits:} Investigate whether $f_D Re$ and turbulent friction factors at $AR \ge 12\text{--}20$ align more closely with flow between two infinite parallel plates ($f_D Re = 96$, $Nu_T = 7.54$) than with circular-tube hydraulic-diameter scaling, and quantify end-cap drag versus flat-wall shear.

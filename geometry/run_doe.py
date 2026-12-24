@@ -163,6 +163,39 @@ def build_master_doe_cases(
         length=100.0,
     )
     cases.append(CaseSpec(name="mdoe_auto_20x1_smooth", tube=auto_tube, turb=TurbulatorParams(kind="none")))
+    cases.append(
+        CaseSpec(
+            name="mdoe_auto_20x1_nodules_45deg",
+            tube=auto_tube,
+            turb=TurbulatorParams(
+                kind="square_nodules",
+                pattern="angled",
+                angle_deg=45.0,
+                group_spacing=4.0,
+                pads_per_group=5,
+                pad_size=0.8,
+                pad_height=0.25,
+                embed=0.1,
+                end_margin=3.0,
+            ),
+        )
+    )
+    cases.append(
+        CaseSpec(
+            name="mdoe_auto_20x1_ribs_45deg",
+            tube=auto_tube,
+            turb=TurbulatorParams(
+                kind="ribs",
+                pattern="angled",
+                angle_deg=45.0,
+                group_spacing=4.0,
+                rib_width=0.5,
+                pad_height=0.25,
+                embed=0.1,
+                end_margin=3.0,
+            ),
+        )
+    )
     return cases
 
 

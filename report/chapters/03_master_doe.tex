@@ -29,8 +29,8 @@ To avoid fragmented one-off simulations, the workflow separates \textbf{geometry
 \begin{enumerate}
     \item \textbf{Cross-section shape comparison (4 smooth tubes):} \texttt{circle} ($10\,\text{mm}$ inner), \texttt{oval} ($20\times6\,\text{mm}$), \texttt{rectangle} ($20\times6\,\text{mm}$, sharp corners), and \texttt{flat\_oval} ($20\times6\,\text{mm}$).
     \item \textbf{Constant-$D_h$ flat-oval aspect-ratio sweep (6 smooth tubes):} $AR \in \{2, 4, 8, 12, 16, 20\}$ at $D_h = 10.0\,\text{mm}$ ($AR = 1$ covered by the circular tube above).
-    \item \textbf{Turbulator matrix on $20\times6$ flat oval (4 tubes):} \texttt{square\_nodules} at $30^\circ$, $45^\circ$, and $60^\circ$, plus continuous \texttt{ribs} at $45^\circ$.
-    \item \textbf{Production automotive scale (1 tube):} $20\times1\,\text{mm}$ inner flat oval ($AR = 20$, $D_h = 1.924\,\text{mm}$).
+    \item \textbf{Turbulator matrix on $20\times6$ flat oval (4 tubes):} \texttt{square\_nodules} at $30^\circ$, $45^\circ$, and $60^\circ$, plus continuous \texttt{ribs} at $45^\circ$ ($e = 0.7\,\text{mm}$, $e/H_i = 0.146$, $p/e = 14.3$, aligned with classical rib/protrusion ratios~\cite{webb1971,han1985,ligrani2003}).
+    \item \textbf{Production automotive scale ($20\times1\,\text{mm}$ inner flat oval, 3 tubes):} Smooth baseline ($AR = 20$, $D_h = 1.924\,\text{mm}$) plus scaled-down $45^\circ$ nodules and $45^\circ$ ribs ($e = 0.25\,\text{mm}$, $e/H_i = 0.25$, $p/e = 16.0$~\cite{han1985,ligrani2003}).
 \end{enumerate}
 
 \section{Flow Conditions (5 Per Geometry = 75 Cases)}
