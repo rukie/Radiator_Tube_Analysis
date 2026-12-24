@@ -1,0 +1,84 @@
+\chapter{Classical Internal-Convection Correlations}
+\label{ch:correlations}
+
+This chapter summarizes the classical analytical and empirical correlations used to benchmark the OpenFOAM internal-convection simulations. Each correlation is presented together with its underlying assumptions, valid operating range, and practical limitations for automotive flat-oval radiator coolant tubes.
+
+\section{Hydraulic Diameter and Dimensionless Groups}
+For non-circular tubes of cross-sectional flow area $A_c$ and wetted perimeter $P_w$, the hydraulic diameter is defined as
+\begin{equation}
+    D_h = \frac{4 A_c}{P_w}.
+\end{equation}
+For a smooth flat-oval (stadium) cross-section with inner height $H_i$, inner width $W_i$, and inner aspect ratio $AR = W_i / H_i \ge 1$, the hydraulic diameter satisfies
+\begin{equation}
+    D_h = H_i \frac{4(AR - 1) + \pi}{2(AR - 1) + \pi}.
+\end{equation}
+As $AR = 1$, $D_h = H_i$ (circular tube); as $AR \to \infty$, $H_i \to D_h/2$ (infinite parallel plates). All aspect-ratio sweeps in this study hold $D_h = 10.0\,\text{mm}$ constant so that comparisons are made on a consistent dimensionless basis.
+
+The key dimensionless groups are:
+\begin{align}
+    Re &= \frac{\rho U_m D_h}{\mu}, &
+    Pr &= \frac{c_p \mu}{k}, &
+    Nu &= \frac{h D_h}{k}, &
+    Gz &= Re\,Pr\,\frac{D_h}{L}, &
+    f_D &= \frac{\Delta P}{\frac{L}{D_h} \frac{1}{2}\rho U_m^2}.
+\end{align}
+
+\section{Laminar Fully Developed Flow (Shah \& London)}
+Classic textbook tables (e.g., Incropera \& DeWitt, derived from Shah \& London, 1978) tabulate exact analytical/numerical Nusselt numbers and Poiseuille numbers ($f_D Re$) exclusively for \emph{fully developed laminar flow}. For uniform wall temperature ($T_w$), Table~\ref{tab:shah-london} summarizes the bounding rectangular and elliptical geometries alongside the parallel-plate limit.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Fully developed laminar $Nu_T$ (constant wall temperature) and $f_D Re$ from Shah \& London (1978). Flat-oval tubes lie geometrically between ellipses and rectangles.}
+    \label{tab:shah-london}
+    \begin{tabular}{rcccc}
+        \toprule
+        $AR$ & Rect. $Nu_T$ & Rect. $f_D Re$ & Ellipse $Nu_T$ & Ellipse $f_D Re$ \\
+        \midrule
+        1       & 2.98 & 56.92 & 3.66 & 64.00 \\
+        2       & 3.39 & 62.19 & 3.74 & 67.28 \\
+        4       & 4.44 & 72.93 & 3.79 & 72.96 \\
+        8       & 5.60 & 82.34 & 3.72 & 76.60 \\
+        16      & 6.49 & 89.68 & 3.65 & 78.16 \\
+        $\infty$ (plates) & 7.54 & 96.00 & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Laminar Entrance Lengths and Developing Flow}
+For laminar flow in a smooth tube, the hydrodynamic and thermal entrance lengths are approximately
+\begin{equation}
+    \frac{L_{h,\text{fd}}}{D_h} \approx 0.05\,Re, \qquad
+    \frac{L_{t,\text{fd}}}{D_h} \approx 0.05\,Re\,Pr.
+\end{equation}
+For 50/50 water--glycol coolant ($Pr \approx 9.06$) at $Re = 500\text{--}2000$, this yields thermal entrance lengths of $L_{t,\text{fd}}/D_h \approx 226\text{--}906$. Consequently, \textbf{real automotive radiator coolant tubes (typically $L/D_h \approx 40\text{--}100$) operate predominantly in the thermally developing regime}. Fully developed Shah \& London limits therefore underpredict heat transfer in practical radiator geometries.
+
+For thermally developing laminar flow in a circular tube with constant wall temperature, the Hausen (1943) correlation provides a reliable benchmark in terms of the Graetz number $Gz = Re\,Pr\,(D_h/L)$:
+\begin{equation}
+    Nu_{\text{Hausen}} = 3.66 + \frac{0.0668\,Gz}{1 + 0.04\,Gz^{2/3}}.
+\end{equation}
+
+\section{Turbulent Flow Correlations}
+In the turbulent regime ($Re \gtrsim 4000$), textbook design relies on the hydraulic diameter approximation with circular-tube correlations:
+\begin{itemize}
+    \item \textbf{Dittus--Boelter (cooling, $n = 0.3$):}
+    \begin{equation}
+        Nu_{\text{DB}} = 0.023\,Re^{0.8} Pr^{0.3}.
+    \end{equation}
+    \item \textbf{Petukhov friction factor:}
+    \begin{equation}
+        f_P = \bigl(0.790 \ln Re - 1.64\bigr)^{-2}.
+    \end{equation}
+    \item \textbf{Gnielinski (1976), fully developed and entrance-corrected:}
+    \begin{equation}
+        Nu_G = \frac{(f_P/8)(Re - 1000) Pr}{1 + 12.7\,(f_P/8)^{1/2}\,(Pr^{2/3} - 1)}, \qquad
+        Nu_{G,\text{entry}} = Nu_G \left[1 + \left(\frac{D_h}{L}\right)^{2/3}\right].
+    \end{equation}
+\end{itemize}
+
+\section{Three-Track CFD Validation Strategy}
+To benchmark the OpenFOAM solver rigorously against classical theory without meshing $900\,D_h$ domains, three complementary validation processes are used:
+\begin{enumerate}
+    \item \textbf{Low-$Re$, low-$Pr$ fully developed run:} Reuse existing $L/D_h = 20$ meshes with \texttt{run/run\_cfd\_thermal.py --laminar --re 100 --pr 1.0}. Both entrance lengths collapse to $L_h/D_h \approx L_t/D_h \approx 5$, leaving the downstream half ($z/D_h = 10\text{--}20$) cleanly fully developed for direct comparison against Shah \& London (Table~\ref{tab:shah-london}).
+    \item \textbf{Streamwise periodic (\texttt{cyclic}) unit cell:} Couple \texttt{inlet} and \texttt{outlet} with OpenFOAM \texttt{cyclic} patches on a short slice ($L/D_h = 1\text{--}2$) driven by \texttt{meanVelocityForce}. This isolates exact fully developed $f_D Re$ and (with periodic/uniform-source thermal scaling) $Nu_T$ at minimal computational cost.
+    \item \textbf{High-$Pr$ developing benchmark:} Compare the $L/D_h = 20, Pr = 9.058$ laminar sweep directly against Hausen (for $AR = 1$) using \texttt{run/validate\_laminar\_ar.py}, validating the solver in the actual developing regime of automotive radiator tubes.
+\end{enumerate}

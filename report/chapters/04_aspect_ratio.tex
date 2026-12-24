@@ -1,0 +1,89 @@
+\chapter{Flat-Oval Aspect Ratio Study (Laminar)}
+\label{ch:aspect-ratio}
+
+This chapter presents a systematic constant-$D_h$ aspect-ratio sweep for smooth flat-oval tubes generated in CadQuery (WSL \texttt{\textasciitilde/radiator-venv}) and simulated in OpenFOAM 14 using the laminar native thermal solver (\texttt{run/run\_cfd\_thermal.py --laminar}).
+
+\section{Geometry Matrix}
+All six geometries hold the inner hydraulic diameter constant at $D_h = 10.0\,\text{mm}$ with tube length $L/D_h = 20.0$ ($L = 200.0\,\text{mm}$) and wall thickness $t = 0.6\,\text{mm}$. Meshes were generated with \texttt{mesh/generate\_mesh.py} and passed \texttt{checkMesh} with low maximum skewness.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Constant-$D_h$ smooth flat-oval geometry matrix ($D_h = 10.0\,\text{mm}$, $L/D_h = 20.0$).}
+    \label{tab:ar-matrix}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Geometry & $AR$ ($W_i/H_i$) & $H_i$ (mm) & $W_i$ (mm) & Cells & Max Skew. \\
+        \midrule
+        \texttt{ar\_01\_circle\_dh10\_smooth} & 1 & 10.000 & 10.000 & 115,808 & 0.40 \\
+        \texttt{ar\_02\_flat\_oval\_dh10\_smooth} & 2 & 7.200 & 14.399 & 160,460 & 1.18 \\
+        \texttt{ar\_04\_flat\_oval\_dh10\_smooth} & 4 & 6.037 & 24.150 & 242,298 & 1.23 \\
+        \texttt{ar\_08\_flat\_oval\_dh10\_smooth} & 8 & 5.504 & 44.035 & 430,174 & 1.21 \\
+        \texttt{ar\_12\_flat\_oval\_dh10\_smooth} & 12 & 5.333 & 63.998 & 626,376 & 1.26 \\
+        \texttt{ar\_16\_flat\_oval\_dh10\_smooth} & 16 & 5.249 & 83.980 & 816,751 & 1.32 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Thermally Developing Results ($Pr = 9.058$)}
+Eighteen laminar cases were executed across $Re \in \{500, 1000, 2000\}$ with 50/50 water--glycol coolant ($Pr = 9.058$, $T_{\text{in}} = 360\,\text{K}$, $T_w = 320\,\text{K}$). Table~\ref{tab:ar-laminar-results} summarizes the resulting Nusselt numbers and Darcy friction factors.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Laminar developing-flow Nusselt number ($Nu$) and Darcy friction factor ($f_D$) across aspect ratio ($D_h = 10.0\,\text{mm}$, $L/D_h = 20.0$, $Pr = 9.058$).}
+    \label{tab:ar-laminar-results}
+    \begin{tabular}{rccc}
+        \toprule
+        $AR$ ($W_i/H_i$) & $Re = 500$ ($Nu$ / $f_D$) & $Re = 1000$ ($Nu$ / $f_D$) & $Re = 2000$ ($Nu$ / $f_D$) \\
+        \midrule
+        1 (circle) & 9.54 / 0.1841 & 12.44 / 0.1197 & 16.43 / 0.0760 \\
+        2          & 9.74 / 0.1841 & 12.32 / 0.1105 & 15.59 / 0.0714 \\
+        4          & 10.23 / 0.1841 & 12.79 / 0.1105 & 16.28 / 0.0691 \\
+        8          & 10.88 / 0.1841 & 13.56 / 0.1197 & 17.37 / 0.0714 \\
+        12         & 11.11 / 0.2210 & 13.80 / 0.1197 & 17.67 / 0.0714 \\
+        16         & 11.26 / 0.2210 & 13.95 / 0.1197 & 17.86 / 0.0714 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+At $Re = 500$, $Nu$ increases monotonically by $+18\%$ from $AR = 1$ ($9.54$) to $AR = 16$ ($11.26$), beginning to plateau as the cross-section approaches the parallel-plate limit. Because the laminar thermal entrance length is $L_{t,\text{fd}}/D_h \approx 0.05\,Re\,Pr = 226\text{--}906$, all cases at $L/D_h = 20$ are strongly thermally developing---the same regime in which practical automotive radiator coolant tubes ($L/D_h \approx 40\text{--}100$) operate.
+
+\section{Validation Against Hausen (1943)}
+Comparing the circular baseline ($AR = 1$) against the Hausen developing-flow correlation via \texttt{run/validate\_laminar\_ar.py} yields agreement within $2.1\%$ at $Re = 500$ and $0.1\%$ at $Re = 2000$ (Table~\ref{tab:hausen-validation}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Developing laminar circular tube ($AR = 1$, $L/D_h = 20$, $Pr = 9.058$) compared against Hausen (1943).}
+    \label{tab:hausen-validation}
+    \begin{tabular}{rrrrr}
+        \toprule
+        $Re$ & $Gz$ & CFD $Nu$ & Hausen $Nu$ & Ratio \\
+        \midrule
+        500  & 226.4 & 9.54  & 9.74  & 0.979 \\
+        1000 & 452.9 & 12.44 & 12.67 & 0.982 \\
+        2000 & 905.8 & 16.43 & 16.41 & 1.001 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Option 1: Fully Developed Validation ($Re = 100$, $Pr = 1.0$)}
+To benchmark directly against the fully developed laminar table of Shah \& London (1978) without meshing $900\,D_h$ domains, the same six $L/D_h = 20$ meshes were run with $Re = 100$ and $Pr = 1.0$ (collapsing both entrance lengths to $L_h/D_h \approx L_t/D_h \approx 5$). Table~\ref{tab:option1-fd-validation} compares the resulting Nusselt numbers (scaled to the true $Pr = 1.0$ conductivity) against Shah \& London bounds.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Option 1 fully developed laminar validation ($Re = 100$, $Pr = 1.0$, $L/D_h = 20.0$) compared against Shah \& London (1978) uniform-$T_w$ bounds.}
+    \label{tab:option1-fd-validation}
+    \begin{tabular}{rccc}
+        \toprule
+        $AR$ ($W_i/H_i$) & $T_{\text{out}}$ (K) & CFD $Nu$ ($Pr = 1.0$) & Shah \& London $Nu_T$ (Ellip -- Rect) \\
+        \midrule
+        1 (circle) & 321.864 & 3.83 & 3.66 (exact circle) \\
+        2          & 321.468 & 4.13 & 3.74 -- 3.39 \\
+        4          & 320.702 & 5.05 & 3.79 -- 4.44 \\
+        8          & 320.330 & 6.00 & 3.72 -- 5.60 \\
+        12         & 320.244 & 6.37 & -- \\
+        16         & 320.207 & 6.58 & 3.65 -- 6.49 (plate $\to 7.54$) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The circular baseline yields $Nu = 3.83$ versus the exact analytical value of $3.66$ ($+4.7\%$, with the small lift attributable to the $z/D_h = 0\text{--}5$ entrance region included in the tube-averaged LMTD). Across increasing aspect ratio, the flat-oval tubes track smoothly along the rectangular side toward the parallel-plate limit ($7.54$).

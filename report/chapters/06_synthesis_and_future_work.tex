@@ -1,0 +1,24 @@
+\chapter{Synthesis, Lessons Learned, and Future Research}
+\label{ch:synthesis}
+
+\section{Key Findings from the 75-Case Master DOE}
+\begin{enumerate}
+    \item \textbf{Laminar Developing-Flow Validation:} On the circular baseline ($AR = 1$, $L/D_h = 20$, $Pr = 9.058$), OpenFOAM 14 matched the classical Hausen (1943) correlation to $Nu/Nu_{\text{Hausen}} = 0.979$, $0.982$, and $1.001$ at $Re = 500$, $1000$, and $2000$, respectively.
+    \item \textbf{Fully Developed Laminar Benchmark:} At $Re = 100$ and $Pr = 1.0$ (where both entrance lengths collapse to $L/D_h \approx 5$), the circular baseline achieved $Nu = 3.83$ versus the exact analytical value of $3.66$ ($+4.7\%$), while flat-oval tubes climbed monotonically to $Nu = 6.58$ at $AR = 16$, tracking toward the infinite parallel-plate limit ($7.54$).
+    \item \textbf{Aspect Ratio Heat-Transfer Gain:} Holding $D_h = 10.0\,\text{mm}$ constant, laminar developing $Nu$ at $Re = 500$ rose by $+18\%$ from $AR = 1$ ($9.54$) to $AR = 16$ ($11.26$).
+    \item \textbf{Hydraulic Diameter Scaling and NTU:} For constant-wall-temperature internal convection, the number of transfer units scales as
+    \begin{equation}
+        NTU = \frac{h A_w}{\dot{m} c_p} = \frac{4\,Nu}{Re\,Pr}\,\frac{L}{D_h}.
+    \end{equation}
+    In production automotive tubes ($20\times 1\,\text{mm}$, $D_h = 1.924\,\text{mm}$), the small hydraulic diameter drives very high convective coefficients ($h = 1{,}982\,\text{W/(m}^2\text{K)}$ at $Re = 500$ up to $12{,}490\,\text{W/(m}^2\text{K)}$ at $Re = 10{,}000$), accompanied by steep pressure-drop penalties ($\Delta P = 10.1\,\text{kPa}$ over just $20\,D_h = 38.5\,\text{mm}$ at $Re = 10{,}000$).
+    \item \textbf{Circular-Tube Correlations at Extreme Aspect Ratio:} While standard $10\,\text{mm}$ circular and $20\times 6\,\text{mm}$ flat-oval tubes tracked Dittus--Boelter ($Nu/Nu_{\text{DB}} \approx 1.07\text{--}1.11$) and Gnielinski FD ($Nu/Nu_G \approx 0.88\text{--}0.98$), the ultra-thin $20\times 1\,\text{mm}$ ($AR = 20$) tube fell noticeably below circular-tube Gnielinski ($Nu/Nu_G = 0.71$ at $Re = 5{,}000$ and $0.66$ at $Re = 10{,}000$). Blindly applying circular-tube correlations to high-$AR$ automotive tubes can therefore overpredict coolant-side $h$ and $NTU$.
+    \item \textbf{Thin-Channel Meshing and Solver Robustness:} Automatically capping the prism-layer stack at $25\%$ of the channel half-height (reducing `y1` to $4.8\,\mu\text{m}$ with $5$ layers on the $1\,\text{mm}$ tube) lowered maximum skewness from $1.94$ to $0.655$ ($722{,}880$ cells). Switching from \texttt{consistent yes;} to standard \texttt{consistent no;} SIMPLE eliminated transient negative-temperature overshoots in \texttt{heRhoThermo}.
+\end{enumerate}
+
+\section{Future Research Directions}
+\begin{itemize}
+    \item \textbf{High-Aspect-Ratio Pressure Drop and Parallel-Plate Limits:} Investigate whether $f_D Re$ and turbulent friction factors at $AR \ge 12\text{--}20$ align more closely with flow between two infinite parallel plates ($f_D Re = 96$, $Nu_T = 7.54$) than with circular-tube hydraulic-diameter scaling, and quantify end-cap drag versus flat-wall shear.
+    \item \textbf{Alternative Correlation Basis:} Evaluate whether correlations formulated directly in terms of channel height $H$ (or gap-based $Re_H$), aspect ratio $AR$, and Graetz number $Gz$ collapse high-$AR$ automotive data more accurately than circular-tube $D_h$ scaling.
+    \item \textbf{Periodic (\texttt{cyclic}) Unit Cells:} Run short streamwise-periodic slices ($L/D_h = 1\text{--}2$) to isolate exact fully developed $f_D Re$ and $Nu_T$ without entrance effects or integer-Pa rounding.
+    \item \textbf{Enhanced Automotive-Scale Tubes:} Extend the $20\times 1\,\text{mm}$ production profile to include angled ribs, stamped nodules, and temperature-dependent coolant viscosity (Sieder--Tate regime) to map thermal performance factor $(Nu/Nu_0)/(f/f_0)^{1/3}$ across realistic radiator operating conditions.
+\end{itemize}

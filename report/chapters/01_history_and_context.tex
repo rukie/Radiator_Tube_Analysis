@@ -1,0 +1,41 @@
+\chapter{History of Correlations and Research Context}
+\label{ch:history}
+
+\section{Industrial Context and Research Motivation}
+Automotive heat exchanger manufacturers optimize heavily for tooling cost and reuse. A single extruded or brazed flat-oval tube profile---for example, $20\,\text{mm}$ wide by $1\,\text{mm}$ tall ($AR \approx 20$, $D_h \approx 1.9\,\text{mm}$)---is commonly reused across $20$, $40$, and $80\,\text{mm}$ thick cores by varying row counts and cutting tubes to custom lengths. Because hydraulic diameters in production cores are much smaller than the $10\,\text{mm}$ validation baseline used here, real radiator tubes ($L \approx 400\text{--}600\,\text{mm}$) span $L/D_h \approx 200\text{--}300$, bridging thermally developing and near-fully-developed regimes depending on $Re$ and $Pr$.
+
+In industry, rapid sizing across these core configurations typically relies on proprietary experimental test libraries accumulated over decades. The objective of this research is to establish a general, open, reproducible CFD-backed correlation library covering smooth, ribbed/ridged, and noduled tubes across aspect ratio, Reynolds number, Prandtl number, and length-to-diameter ratio ($L/D_h$), enabling fast, scalable heat-transfer estimation without requiring extensive physical test matrices.
+
+\section{Historical Evolution of Internal-Convection Correlations}
+Nearly two centuries of analytical, experimental, and computational work underpin modern tube-side heat exchanger design (Figure~\ref{fig:corr-timeline}):
+\begin{itemize}
+    \item \textbf{Hagen (1839) \& Poiseuille (1840):} Established the exact parabolic velocity profile and laminar friction law $f_D Re = 64$ in circular tubes.
+    \item \textbf{Graetz (1883) \& Nusselt (1910):} Derived the eigenfunction solution for thermally developing laminar flow in circular tubes with constant wall temperature, yielding the asymptotic limit $Nu_T = 3.66$.
+    \item \textbf{Dittus \& Boelter (1930):} Introduced the canonical power-law turbulent correlation $Nu = 0.023\,Re^{0.8} Pr^n$ ($n = 0.3$ cooling, $0.4$ heating). Simple and ubiquitous, yet inaccurate near transition and blind to viscosity gradients or enhanced walls.
+    \item \textbf{Sieder \& Tate (1936):} Added the bulk-to-wall viscosity ratio $(\mu_b / \mu_w)^{0.14}$ to handle strong temperature-dependent property variations across the boundary layer.
+    \item \textbf{Hausen (1943):} Formulated a compact closed-form approximation to the Graetz developing-flow solution as a function of Graetz number $Gz = Re\,Pr\,(D_h/L)$.
+    \item \textbf{Colebrook (1939) \& Moody (1944):} Unified smooth and rough turbulent friction-factor behavior via equivalent sand-grain roughness $\varepsilon / D_h$.
+    \item \textbf{Kays \& London (1955--1984):} Built the benchmark experimental database of Colburn $j$-factors and friction factors $f$ for compact heat-exchanger surfaces, predating modern brazed flat-oval automotive tubes with discrete stamped nodules and angled ribs.
+    \item \textbf{Petukhov (1970) \& Gnielinski (1976):} Coupled friction factor directly to heat transfer via the Reynolds--Colburn analogy, extending smooth-tube accuracy down to $Re \approx 3{,}000$ across wide $Pr$ ranges.
+    \item \textbf{Shah \& London (1978):} Compiled the definitive monograph of fully developed and developing laminar $Nu$ and $f_D Re$ tables across non-circular cross-sections (rectangles, ellipses, triangles, and parallel plates).
+    \item \textbf{Webb \& Gee--Webb (1971--1980):} Developed similarity correlations for rough and rib-enhanced tubes, quantifying the trade-off between heat-transfer enhancement ($Nu/Nu_0$) and friction penalty ($f/f_0$).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9, every node/.style={font=\scriptsize}]
+    \draw[thick, ->] (0,0) -- (14.4,0);
+    \fill (0.6,0) circle (2pt); \draw (0.6,0) -- (0.6,0.55); \node[align=center, anchor=south] at (0.6,0.6) {\textbf{1840}\\Hagen--Poiseuille};
+    \fill (2.1,0) circle (2pt); \draw (2.1,0) -- (2.1,-0.55); \node[align=center, anchor=north] at (2.1,-0.6) {\textbf{1883--1910}\\Graetz--Nusselt};
+    \fill (3.6,0) circle (2pt); \draw (3.6,0) -- (3.6,0.55); \node[align=center, anchor=south] at (3.6,0.6) {\textbf{1930}\\Dittus--Boelter};
+    \fill (5.1,0) circle (2pt); \draw (5.1,0) -- (5.1,-0.55); \node[align=center, anchor=north] at (5.1,-0.6) {\textbf{1936}\\Sieder--Tate};
+    \fill (6.6,0) circle (2pt); \draw (6.6,0) -- (6.6,0.55); \node[align=center, anchor=south] at (6.6,0.6) {\textbf{1943}\\Hausen};
+    \fill (8.1,0) circle (2pt); \draw (8.1,0) -- (8.1,-0.55); \node[align=center, anchor=north] at (8.1,-0.6) {\textbf{1955}\\Kays \& London};
+    \fill (9.6,0) circle (2pt); \draw (9.6,0) -- (9.6,0.55); \node[align=center, anchor=south] at (9.6,0.6) {\textbf{1970--76}\\Petukhov--Gnielinski};
+    \fill (11.1,0) circle (2pt); \draw (11.1,0) -- (11.1,-0.55); \node[align=center, anchor=north] at (11.1,-0.6) {\textbf{1978}\\Shah \& London};
+    \fill (12.6,0) circle (2pt); \draw (12.6,0) -- (12.6,0.55); \node[align=center, anchor=south] at (12.6,0.6) {\textbf{1980}\\Webb \& Gee--Webb};
+    \fill (13.9,0) circle (2pt); \draw (13.9,0) -- (13.9,-0.55); \node[align=center, anchor=north] at (13.9,-0.6) {\textbf{Present}\\CFD Library};
+\end{tikzpicture}
+\caption{Historical timeline of internal-convection heat transfer correlations leading to modern open-source CFD correlation libraries.}
+\label{fig:corr-timeline}
+\end{figure}
