@@ -140,8 +140,15 @@ In addition to smooth baseline tubes, the workflow generates two primary interna
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]{fig_correlation_parity.png}
-    \caption{Correlation validation parity plot comparing classical predicted Nusselt numbers (Hausen developing laminar, Shah \& London FD, and Gnielinski turbulent) against OpenFOAM 14 CFD results.}
+    \caption{Correlation validation parity plot comparing classical predicted Nusselt numbers (Hausen developing laminar, Shah \& London FD, and Gnielinski turbulent) against OpenFOAM 14 CFD results for smooth tubes.}
     \label{fig:corr_parity}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{fig_correlation_parity_all.png}
+    \caption{Smooth-tube predicted Nusselt number (Hausen laminar / Gnielinski FD turbulent) versus simulated CFD $Nu$ across \emph{all} tubes (smooth, $20\times 6$ enhanced, and $20\times 1\,\text{mm}$ automotive enhanced), highlighting heat-transfer augmentation above the 1:1 smooth baseline.}
+    \label{fig:corr_parity_all}
 \end{figure}
 
 \include{chapters/04_aspect_ratio}

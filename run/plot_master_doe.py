@@ -155,6 +155,61 @@ def plot_correlation_parity(grouped: dict[str, list[dict]]) -> None:
     print(f"Wrote {out_path}")
 
 
+def plot_correlation_parity_all(grouped: dict[str, list[dict]]) -> None:
+    """Predicted (smooth-tube Hausen/Gnielinski) vs. CFD Nu for ALL tubes (smooth + enhanced)."""
+    fig, ax = plt.subplots(figsize=(7.6, 5.8))
+    pr = 9.058
+    l_over_dh = 20.0
+
+    def _pred_nu(p: dict) -> float | None:
+        re = p["Re"]
+        if re <= 2000:
+            gz = re * pr / l_over_dh
+            return 3.66 + (0.0668 * gz) / (1.0 + 0.04 * (gz ** (2.0 / 3.0)))
+        return p.get("Nu_Gnielinski_FD")
+
+    groups = [
+        ("Smooth Tubes (Shapes & AR 1-20)", "#1f77b4", "o", [
+            "mdoe_shape_circle_10mm_smooth", "mdoe_shape_oval_20x6_smooth",
+            "mdoe_shape_rect_20x6_smooth", "mdoe_shape_flat_oval_20x6_smooth",
+            "ar_04_flat_oval_dh10_smooth", "ar_12_flat_oval_dh10_smooth", "ar_20_flat_oval_dh10_smooth",
+        ]),
+        ("20x6 Nodules (45 deg)", "#17becf", "P", ["mdoe_flat_oval_20x6_nodules_45deg"]),
+        ("20x6 Ribs (45 deg)", "#bcbd22", "X", ["mdoe_flat_oval_20x6_ribs_45deg"]),
+        ("Auto 20x1 Smooth", "#000000", "*", ["mdoe_auto_20x1_smooth"]),
+        ("Auto 20x1 Nodules (45 deg)", "#006400", "^", ["mdoe_auto_20x1_nodules_45deg"]),
+        ("Auto 20x1 Ribs (45 deg)", "#8b0000", "s", ["mdoe_auto_20x1_ribs_45deg"]),
+    ]
+
+    for label, color, marker, prefixes in groups:
+        xs, ys = [], []
+        for pref in prefixes:
+            for p in grouped.get(pref, []):
+                pred = _pred_nu(p)
+                if pred and pred > 0:
+                    xs.append(pred)
+                    ys.append(p["Nu"])
+        if xs:
+            ax.scatter(xs, ys, color=color, marker=marker, s=65, alpha=0.9, label=label)
+
+    line_x = np.linspace(0, 125, 100)
+    ax.plot(line_x, line_x, "k-", linewidth=1.3, label="1:1 Smooth Baseline")
+    ax.plot(line_x, 1.5 * line_x, "k--", linewidth=0.9, alpha=0.5, label="+50% Enhancement Line")
+
+    ax.set_xlabel("Smooth-Tube Correlation Predicted Nu (Hausen / Gnielinski FD)", fontsize=10.5)
+    ax.set_ylabel("OpenFOAM 14 CFD Nusselt Number, Nu_CFD (-)", fontsize=10.5)
+    ax.set_title("Predicted (Smooth) vs. Simulated Nu: All Tubes (Smooth & Enhanced)", fontsize=11.5, fontweight="bold", pad=10)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 125)
+    ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, frameon=True, fontsize=8.5)
+    fig.tight_layout()
+    out_path = REPORT_DIR / "fig_correlation_parity_all.png"
+    fig.savefig(out_path, dpi=220, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Wrote {out_path}")
+
+
 def plot_auto_comparison(grouped: dict[str, list[dict]]) -> None:
     """Dedicated 2-panel comparison for production 20x1 mm automotive tubes: Nu and PEC."""
     smooth = {p["Re"]: p for p in grouped.get("mdoe_auto_20x1_smooth", [])}
@@ -202,6 +257,7 @@ def main() -> None:
     plot_metric_vs_re(grouped, "Nu", "Nusselt Number, Nu (-)", "Nusselt Number vs. Reynolds Number (Master DOE)", "fig_nu_vs_re.png", log_y=True, add_correlations=True)
     plot_metric_vs_re(grouped, "dP_Pa", "Pressure Drop, dP (Pa)", "Pressure Drop vs. Reynolds Number (L/Dh = 20)", "fig_dp_vs_re.png", log_y=True)
     plot_correlation_parity(grouped)
+    plot_correlation_parity_all(grouped)
     plot_auto_comparison(grouped)
 
 
