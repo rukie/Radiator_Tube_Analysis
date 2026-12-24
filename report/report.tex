@@ -37,8 +37,8 @@ All geometries and simulation cases are stored within the repository directory s
     \item \textbf{Fluid Domain Inversion (\texttt{geometry/fluid\_domain.py}):} Subtracts turbulators from the interior void to extract the watertight CFD domain, exported in both mm and m (\texttt{fluid\_m.stl}).
     \item \textbf{DOE Orchestration (\texttt{geometry/run\_doe.py}):} Provides a two-case verification mode and a configurable DOE sweep mode.
     \item \textbf{Meshing (\texttt{mesh/generate\_mesh.py}):} Runs \texttt{blockMesh}, \texttt{snappyHexMesh}, \texttt{topoSet}/\texttt{createPatch} (splitting \texttt{inlet}, \texttt{outlet}, and \texttt{fluid} wall), and \texttt{checkMesh} inside OpenFOAM 14.
-    \item \textbf{CFD Solver (\texttt{run/run\_cfd.py}):} Runs steady-state \texttt{foamRun} (\texttt{incompressibleFluid}) with $k\text{--}\omega$ SST turbulence and passive-scalar temperature transport (\texttt{scalarTransport}).
-    \item \textbf{Post-Processing (\texttt{run/postprocess.py}, \texttt{run/plot\_correlations.py}):} Extracts patch-averaged pressure and temperature to compute $\Delta P$, Darcy friction factor $f$, heat transfer coefficient $h$, Nusselt number $Nu$, and correlation plots.
+    \item \textbf{CFD Solver (\texttt{run/run\_cfd\_thermal.py}, \texttt{run/run\_flow\_doe.py}):} Runs steady-state OpenFOAM 14 native \texttt{fluid} solver (\texttt{heRhoThermo} + \texttt{rhoConst}) with \texttt{laminar} or $k\text{--}\omega$ SST turbulence and \texttt{compressible::alphatWallFunction} ($Pr_t = 0.85$), reusing \texttt{polyMesh} across Reynolds/Prandtl sweeps.
+    \item \textbf{Post-Processing (\texttt{run/postprocess.py}, \texttt{run/validate\_laminar\_ar.py}):} Extracts \texttt{phi}-weighted bulk temperatures and high-precision (\texttt{writePrecision 10}) patch pressures to compute $\Delta P$, Darcy friction factor $f$, $h$, $Nu$, and correlation ratios without intermediate rounding.
 \end{enumerate}
 
 \section{Tube Geometry Definitions}
@@ -105,41 +105,6 @@ In addition to smooth baseline tubes, the workflow generates two primary interna
 \label{fig:iso_views}
 \end{figure}
 
-\section{Governing Equations and Empirical Correlations}
-The working fluid is modeled as a 50/50 water--ethylene glycol mix at approximately $80^\circ\mathrm{C}$ ($\rho = 1015~\mathrm{kg/m^3}$, $\mu = 1.05\times 10^{-3}~\mathrm{Pa\cdot s}$, $c_p = 3580~\mathrm{J/(kg\cdot K)}$, $k = 0.415~\mathrm{W/(m\cdot K)}$, $Pr = 9.058$).
-
-\subsection{Hydraulic Diameter and Dimensionless Groups}
-\begin{equation}
-    D_h = \frac{4 A_c}{P_w}, \qquad
-    Re = \frac{\rho U D_h}{\mu}, \qquad
-    Pr = \frac{\mu c_p}{k}
-\end{equation}
-where $D_h$ (m) is the hydraulic diameter, $A_c$ (m$^2$) is the internal cross-sectional flow area, $P_w$ (m) is the wetted perimeter, $\rho$ (kg/m$^3$) is fluid density, $U$ (m/s) is bulk mean axial velocity, $\mu$ (Pa$\cdot$s) is dynamic viscosity, $c_p$ (J/(kg$\cdot$K)) is specific heat capacity, and $k$ (W/(m$\cdot$K)) is thermal conductivity.
-
-\subsection{Pressure Drop and Heat Transfer Extraction}
-The Darcy friction factor, total heat transfer rate, log-mean temperature difference (LMTD), convective heat transfer coefficient, and Nusselt number are computed as:
-\begin{equation}
-    f = \frac{\Delta P\,(D_h / L)}{\frac{1}{2}\rho U^2}, \qquad
-    Q = \dot{m} c_p (T_{\mathrm{in}} - T_{\mathrm{out}})
-\end{equation}
-\begin{equation}
-    \mathrm{LMTD} = \frac{(T_{\mathrm{in}} - T_w) - (T_{\mathrm{out}} - T_w)}{\ln\!\left(\frac{T_{\mathrm{in}} - T_w}{T_{\mathrm{out}} - T_w}\right)}, \qquad
-    h = \frac{Q}{A_w\,\mathrm{LMTD}}, \qquad
-    Nu = \frac{h D_h}{k}
-\end{equation}
-where $\Delta P = p_{\mathrm{in}} - p_{\mathrm{out}}$ (Pa) is the static pressure drop across axial tube length $L$ (m), $\dot{m} = \rho U A_c$ (kg/s) is the mass flow rate, $T_{\mathrm{in}}$ and $T_{\mathrm{out}}$ (K) are the \texttt{phi}-weighted (mass-flow-weighted) bulk inlet and outlet fluid temperatures, $T_w$ (K) is the constant wall temperature, $A_w = P_w L$ (m$^2$) is the nominal wetted heat-transfer area, $h$ (W/(m$^2\cdot$K)) is the average convective heat transfer coefficient, and $Nu$ (--) is the Nusselt number.
-
-\subsection{Empirical Correlations}
-For fully developed turbulent flow in smooth tubes, the \textbf{Gnielinski} correlation uses the \textbf{Petukhov} friction factor:
-\begin{equation}
-    f_{\mathrm{Petukhov}} = \left(0.790 \ln Re - 1.64\right)^{-2}, \qquad
-    Nu_{\mathrm{Gnielinski}} = \frac{(f/8)(Re - 1000)Pr}{1 + 12.7(f/8)^{1/2}(Pr^{2/3} - 1)}
-\end{equation}
-For quick cooling-mode reference, the \textbf{Dittus--Boelter} correlation is:
-\begin{equation}
-    Nu_{\mathrm{DB}} = 0.023\,Re^{0.8}\,Pr^{0.3}
-\end{equation}
-
 \chapter{Results and Validation}
 \section{Summary Results}
 \input{results_table.tex}
@@ -171,6 +136,9 @@ During verification on the baseline 20$\times$6 smooth flat-oval tube ($Re = 10{
 \end{itemize}
 
 \include{chapters/06_synthesis_and_future_work}
+
+\bibliographystyle{plain}
+\bibliography{references}
 
 \clearpage
 \appendix

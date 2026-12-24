@@ -12,3 +12,13 @@ report/*.toc
 report/iso_*.pdf
 __pycache__/
 *.pyc
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.toc
+*.out
+*.fdb_latexmk
+*.fls
+*.log

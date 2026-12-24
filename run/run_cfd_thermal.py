@@ -115,7 +115,7 @@ def write_thermal_cfd_setup(
         + f"writeInterval   {end_time};\n"
         + "purgeWrite      2;\n"
         + "writeFormat     ascii;\n"
-        + "writePrecision  6;\n"
+        + "writePrecision  10;\n"
         + "runTimeModifiable true;\n",
         encoding="utf-8",
     )
@@ -282,7 +282,7 @@ def main() -> None:
         default=None,
         help="Override fluid Prandtl number (e.g. 1.0 for low-Pr laminar FD validation).",
     )
-    parser.add_argument("--end-time", type=int, default=500)
+    parser.add_argument("--end-time", type=int, default=1500)
     parser.add_argument(
         "--n-procs",
         type=int,

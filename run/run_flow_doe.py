@@ -121,7 +121,7 @@ def main() -> None:
     parser.add_argument("--re", type=float, default=1000.0, help="Reynolds number for --mode single.")
     parser.add_argument("--pr", type=float, default=None, help="Optional Prandtl override.")
     parser.add_argument("--laminar", action="store_true", help="Use laminar model for --mode single.")
-    parser.add_argument("--end-time", type=int, default=500)
+    parser.add_argument("--end-time", type=int, default=1500)
     parser.add_argument("--n-procs", type=int, default=1)
     parser.add_argument("--run", action="store_true", help="Execute meshing, solver, and post-processing.")
     args = parser.parse_args()
