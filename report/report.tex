@@ -23,17 +23,11 @@ Scope is intentionally focused on \textbf{tube internal convection} (with air-si
 
 \tableofcontents
 
-\chapter{History of Correlations and Research Gap}
-Automotive radiator sizing still relies heavily on classical, smooth-tube empirical correlations developed decades ago:
-\begin{itemize}
-    \item \textbf{Dittus--Boelter (1930):} A widely used power-law correlation for fully developed turbulent flow ($Re \gtrsim 10{,}000$) in smooth circular tubes. Simple and fast, but inaccurate in the transitional regime and insensitive to viscosity gradients or enhanced wall geometries.
-    \item \textbf{Sieder--Tate (1936):} Introduced a bulk-to-wall viscosity ratio $(\mu_b / \mu_w)^{0.14}$ to improve accuracy when fluid properties vary significantly across the boundary layer (relevant to cooled water--glycol mixtures).
-    \item \textbf{Petukhov (1970) and Gnielinski (1976):} Combined friction-factor coupling with Reynolds--Colburn analogy refinements to extend accurate smooth-tube predictions down to $Re \approx 3{,}000$ and across wide Prandtl-number ranges.
-    \item \textbf{Kays and London (\emph{Compact Heat Exchangers}):} Established the benchmark experimental database of Colburn $j$-factors and friction factors $f$ for compact heat-exchanger surfaces. While foundational, much of this data is decades old and predates modern brazed flat-oval automotive radiator tubes with discrete stamped nodules, angled ribs, and tight manufacturing tolerances.
-\end{itemize}
-In practice, relatively little open, reproducible data quantifies how modern internal turbulators trip flow at lower and transitional Reynolds numbers ($Re \approx 2{,}000$--$10{,}000$), how geometry parameters (nodule spacing, rib angle, aspect ratio) trade heat-transfer enhancement ($Nu/Nu_0$) against pressure-drop penalty ($f/f_0$), or how manufacturer claims compare against first-principles physics. This work aims to fill that gap on the coolant side with a portable, open-source CFD pipeline that can later be coupled with a companion air-side correlation study for rapid radiator design and sizing.
+\include{chapters/01_history_and_context}
 
 \include{chapters/02_correlations}
+
+\include{chapters/03_master_doe}
 
 \chapter{Workflow and Parametric Geometry}
 \section{Workflow Overview}

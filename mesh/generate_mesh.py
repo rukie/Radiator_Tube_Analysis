@@ -123,6 +123,13 @@ def write_snappy_dict(
     first_layer_thickness: float = 2.5e-5,
 ) -> None:
     length = meta["tube"]["length"] * 0.001
+    inner_h_m = meta["tube"]["inner_height"] * 0.001
+    # Cap total prism stack at 25% of channel half-height so thin tubes never pinch
+    if n_surface_layers > 0:
+        r = 1.2
+        geom_sum = (r ** n_surface_layers - 1.0) / (r - 1.0)
+        max_y1 = (0.25 * (0.5 * inner_h_m)) / geom_sum
+        first_layer_thickness = min(first_layer_thickness, max_y1)
     loc_z = length * 0.5
     turb_kind = meta["turbulator"]["kind"]
     max_ref = 2 if turb_kind != "none" else 1
@@ -274,7 +281,7 @@ def write_patch_split_dicts(case_dir: Path, meta: dict) -> None:
     (case_dir / "system" / "createPatchDict").write_text(create_patch, encoding="utf-8")
 
 
-def prepare_case(geom_case_dir: Path, out_case_dir: Path, cell_size_mm: float = 1.5) -> Path:
+def prepare_case(geom_case_dir: Path, out_case_dir: Path, cell_size_mm: float = 1.5, n_layers: int = 10) -> Path:
     meta = json.loads((geom_case_dir / "case_meta.json").read_text(encoding="utf-8"))
     fluid_stl = geom_case_dir / "fluid_m.stl"
     if not fluid_stl.exists():
@@ -291,7 +298,7 @@ def prepare_case(geom_case_dir: Path, out_case_dir: Path, cell_size_mm: float = 
     write_control_dict(out_case_dir)
     write_fv_dicts(out_case_dir)
     write_block_mesh_dict(out_case_dir, meta, cell_size_mm * 0.001)
-    write_snappy_dict(out_case_dir, meta)
+    write_snappy_dict(out_case_dir, meta, n_surface_layers=n_layers)
     write_patch_split_dicts(out_case_dir, meta)
     return out_case_dir
 
@@ -322,11 +329,12 @@ def main() -> None:
     parser.add_argument("geom_case", type=Path, help="Path to geometry/generated/<case_name>")
     parser.add_argument("--out", type=Path, default=None, help="Output OpenFOAM case directory")
     parser.add_argument("--cell-size-mm", type=float, default=1.5, help="Background blockMesh cell size in mm")
+    parser.add_argument("--n-layers", type=int, default=10, help="Number of snappyHexMesh prism layers")
     parser.add_argument("--run", action="store_true", help="Run blockMesh, snappyHexMesh, and checkMesh")
     args = parser.parse_args()
 
     out_dir = args.out or (Path(__file__).resolve().parent.parent / "run" / "cases" / args.geom_case.name)
-    case_dir = prepare_case(args.geom_case, out_dir, cell_size_mm=args.cell_size_mm)
+    case_dir = prepare_case(args.geom_case, out_dir, cell_size_mm=args.cell_size_mm, n_layers=args.n_layers)
     print(f"Prepared OpenFOAM case: {case_dir}")
     if args.run:
         run_openfoam_meshing(case_dir)

@@ -1,0 +1,54 @@
+\chapter{Master Design of Experiments (DOE)}
+\label{ch:master-doe}
+
+To avoid fragmented one-off simulations, the workflow separates \textbf{geometry generation} (\texttt{geometry/run\_doe.py}) from \textbf{flow-condition execution} (\texttt{run/run\_flow\_doe.py}). Each geometry is meshed once in OpenFOAM 14 and its \texttt{constant/polyMesh} is reused across all Reynolds and Prandtl conditions (Figure~\ref{fig:doe-arch}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm,
+    box/.style={draw, rounded corners, thick, align=center, fill=gray!10, minimum width=3.1cm, minimum height=1.1cm, font=\small},
+    arr/.style={->, thick}
+]
+    \node[box] (geom) {\textbf{Geometry Layer}\\\texttt{run\_doe.py}\\(15 tube STLs)};
+    \node[box, right of=geom, xshift=2.8cm] (mesh) {\textbf{Meshing Layer}\\\texttt{generate\_mesh.py}\\(1 \texttt{polyMesh}/shape)};
+    \node[box, right of=mesh, xshift=2.8cm] (flow) {\textbf{Flow Layer}\\\texttt{run\_flow\_doe.py}\\(5 conditions/shape)};
+    \node[box, below of=flow, yshift=-0.5cm] (pp) {\textbf{Post-Processing}\\\texttt{postprocess.py}\\(Full-precision JSON)};
+    \node[box, below of=mesh, yshift=-0.5cm] (rep) {\textbf{Monograph}\\\texttt{report.pdf}\\(Tables \& figures)};
+
+    \draw[arr] (geom) -- (mesh);
+    \draw[arr] (mesh) -- (flow);
+    \draw[arr] (flow) -- (pp);
+    \draw[arr] (pp) -- (rep);
+\end{tikzpicture}
+\caption{Decoupled CAD--mesh--CFD--report architecture for the 75-case master DOE.}
+\label{fig:doe-arch}
+\end{figure}
+
+\section{Geometry Matrix (15 Configurations)}
+\begin{enumerate}
+    \item \textbf{Cross-section shape comparison (4 smooth tubes):} \texttt{circle} ($10\,\text{mm}$ inner), \texttt{oval} ($20\times6\,\text{mm}$), \texttt{rectangle} ($20\times6\,\text{mm}$, sharp corners), and \texttt{flat\_oval} ($20\times6\,\text{mm}$).
+    \item \textbf{Constant-$D_h$ flat-oval aspect-ratio sweep (6 smooth tubes):} $AR \in \{2, 4, 8, 12, 16, 20\}$ at $D_h = 10.0\,\text{mm}$ ($AR = 1$ covered by the circular tube above).
+    \item \textbf{Turbulator matrix on $20\times6$ flat oval (4 tubes):} \texttt{square\_nodules} at $30^\circ$, $45^\circ$, and $60^\circ$, plus continuous \texttt{ribs} at $45^\circ$.
+    \item \textbf{Production automotive scale (1 tube):} $20\times1\,\text{mm}$ inner flat oval ($AR = 20$, $D_h = 1.924\,\text{mm}$).
+\end{enumerate}
+
+\section{Flow Conditions (5 Per Geometry = 75 Cases)}
+\begin{table}[htbp]
+    \centering
+    \caption{Flow-condition matrix executed by \texttt{run/run\_flow\_doe.py --mode master}.}
+    \label{tab:flow-matrix}
+    \begin{tabular}{llrl}
+        \toprule
+        Label & Regime & $Re$ & Turbulence Model \\
+        \midrule
+        \texttt{re500\_lam}  & Laminar developing     & 500    & \texttt{laminar} \\
+        \texttt{re1000\_lam} & Laminar developing     & 1,000  & \texttt{laminar} \\
+        \texttt{re2000\_lam} & Laminar developing     & 2,000  & \texttt{laminar} \\
+        \texttt{re5k\_sst}   & Transitional/turbulent & 5,000  & \texttt{kOmegaSST} \\
+        \texttt{re10k\_sst}  & Turbulent              & 10,000 & \texttt{kOmegaSST} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+In addition to the master matrix, \texttt{run/run\_flow\_doe.py --mode correlation} runs the low-$Re$, low-$Pr$ validation suite ($Re = 100$, $Pr = 1.0$) alongside the laminar developing sweep, and \texttt{--mode single} executes any single geometry/flow combination on demand.

@@ -117,6 +117,55 @@ def build_aspect_ratio_cases(
     return cases
 
 
+def build_master_doe_cases(
+    target_dh_mm: float = 10.0,
+    wall_thickness_mm: float = 0.6,
+) -> list[CaseSpec]:
+    """
+    Unified master DOE spanning:
+      - Cross-section shapes: circle, oval, rectangle, flat_oval
+      - Flat-oval aspect ratios at constant Dh (AR = 1, 2, 4, 8, 12, 16, 20)
+      - Production automotive scale tube: 20 mm x 1 mm inner flat oval
+      - Turbulator families: smooth, angled ribs (45 deg), square nodules (30/45/60 deg)
+    """
+    cases: list[CaseSpec] = []
+
+    # 1. Cross-section shape comparison (smooth, nominal scale)
+    shape_specs = [
+        ("shape_circle_10mm", TubeParams(shape="circle", outer_width=target_dh_mm + 2 * wall_thickness_mm, outer_height=target_dh_mm + 2 * wall_thickness_mm, wall_thickness=wall_thickness_mm, length=200.0)),
+        ("shape_oval_20x6", TubeParams(shape="oval", outer_width=20.0, outer_height=6.0, wall_thickness=wall_thickness_mm, length=200.0)),
+        ("shape_rect_20x6", TubeParams(shape="rectangle", outer_width=20.0, outer_height=6.0, wall_thickness=wall_thickness_mm, corner_radius=0.0, length=200.0)),
+        ("shape_flat_oval_20x6", TubeParams(shape="flat_oval", outer_width=20.0, outer_height=6.0, wall_thickness=wall_thickness_mm, length=200.0)),
+    ]
+    for label, tube in shape_specs:
+        cases.append(CaseSpec(name=f"mdoe_{label}_smooth", tube=tube, turb=TurbulatorParams(kind="none")))
+
+    # 2. Flat-oval aspect-ratio sweep at constant Dh (AR = 2..20; AR=1 covered by circle above)
+    cases.extend(build_aspect_ratio_cases(target_dh_mm=target_dh_mm, aspect_ratios=(2, 4, 8, 12, 16, 20), wall_thickness_mm=wall_thickness_mm))
+
+    # 3. Turbulator matrix on baseline 20x6 flat oval
+    base_20x6 = TubeParams(shape="flat_oval", outer_width=20.0, outer_height=6.0, wall_thickness=wall_thickness_mm, length=200.0)
+    turb_specs = [
+        ("nodules_30deg", TurbulatorParams(kind="square_nodules", pattern="angled", angle_deg=30.0)),
+        ("nodules_45deg", TurbulatorParams(kind="square_nodules", pattern="angled", angle_deg=45.0)),
+        ("nodules_60deg", TurbulatorParams(kind="square_nodules", pattern="angled", angle_deg=60.0)),
+        ("ribs_45deg", TurbulatorParams(kind="ribs", pattern="angled", angle_deg=45.0)),
+    ]
+    for t_label, turb in turb_specs:
+        cases.append(CaseSpec(name=f"mdoe_flat_oval_20x6_{t_label}", tube=base_20x6, turb=turb))
+
+    # 4. Production automotive-scale flat oval (~20 mm x 1 mm inner, Dh ~ 1.9 mm)
+    auto_tube = TubeParams(
+        shape="flat_oval",
+        outer_width=20.0 + 2 * wall_thickness_mm,
+        outer_height=1.0 + 2 * wall_thickness_mm,
+        wall_thickness=wall_thickness_mm,
+        length=100.0,
+    )
+    cases.append(CaseSpec(name="mdoe_auto_20x1_smooth", tube=auto_tube, turb=TurbulatorParams(kind="none")))
+    return cases
+
+
 def build_doe_cases() -> list[CaseSpec]:
     """
     Example DOE sweep over cross-section dimensions and turbulator angles.
@@ -188,9 +237,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate radiator tube verification or DOE geometries.")
     parser.add_argument(
         "--mode",
-        choices=("verify", "doe", "aspect-ratio"),
+        choices=("verify", "doe", "aspect-ratio", "master-doe"),
         default="verify",
-        help="Run 'verify', 'doe', or 'aspect-ratio' (constant-Dh flat-oval sweep).",
+        help="Run 'verify', 'doe', 'aspect-ratio', or 'master-doe' (unified matrix).",
     )
     parser.add_argument(
         "--dh",
@@ -216,14 +265,29 @@ def main() -> None:
         default=None,
         help="Override --l-over-dh with a fixed tube length in mm.",
     )
+    parser.add_argument(
+        "--case",
+        type=str,
+        default=None,
+        help="Optional single case name to build from the selected mode (1 at a time).",
+    )
     args = parser.parse_args()
 
     if args.mode == "verify":
         cases = build_verification_cases()
     elif args.mode == "aspect-ratio":
         cases = build_aspect_ratio_cases(target_dh_mm=args.dh)
+    elif args.mode == "master-doe":
+        cases = build_master_doe_cases(target_dh_mm=args.dh)
     else:
         cases = build_doe_cases()
+
+    if args.case is not None:
+        matches = [c for c in cases if c.name == args.case]
+        if not matches:
+            available = ", ".join(c.name for c in cases)
+            raise SystemExit(f"Case '{args.case}' not found in mode '{args.mode}'. Available: {available}")
+        cases = matches
     run_cases(cases, args.out, l_over_dh=args.l_over_dh, fixed_length_mm=args.length)
 
 

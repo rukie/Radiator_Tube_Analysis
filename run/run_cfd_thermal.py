@@ -85,6 +85,15 @@ def write_thermal_cfd_setup(
         _foam_header("dictionary", "fvModels", "constant"),
         encoding="utf-8",
     )
+    (case_dir / "constant" / "fvConstraints").write_text(
+        _foam_header("dictionary", "fvConstraints", "constant")
+        + "limitT\n{\n"
+        + "    type            limitTemperature;\n"
+        + "    min             250;\n"
+        + "    max             450;\n"
+        + "}\n",
+        encoding="utf-8",
+    )
     (case_dir / "constant" / "g").write_text(
         _foam_header("uniformDimensionedVectorField", "g", "constant")
         + "dimensions      [0 1 -2 0 0 0 0];\n"
@@ -117,7 +126,7 @@ def write_thermal_cfd_setup(
         + "divSchemes\n{\n"
         + "    default none;\n"
         + "    div(phi,U)      bounded Gauss linearUpwind grad(U);\n"
-        + "    div(phi,h)      bounded Gauss linearUpwind grad(h);\n"
+        + "    div(phi,h)      bounded Gauss upwind;\n"
         + "    div(phi,K)      bounded Gauss linear;\n"
         + "    div(phi,k)      bounded Gauss upwind;\n"
         + "    div(phi,omega)  bounded Gauss upwind;\n"
@@ -138,8 +147,8 @@ def write_thermal_cfd_setup(
         + "    \"(h|k|omega)\" { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-6; relTol 0.1; }\n"
         + "}\n"
         + "SIMPLE\n{\n"
-        + "    nNonOrthogonalCorrectors 1;\n"
-        + "    consistent      yes;\n"
+        + "    nNonOrthogonalCorrectors 2;\n"
+        + "    consistent      no;\n"
         + f"    pRefCell        0;\n    pRefValue       {p_ref:.1f};\n"
         + "    residualControl\n    {\n"
         + "        p_rgh 1e-4;\n"
@@ -148,7 +157,8 @@ def write_thermal_cfd_setup(
         + "    }\n"
         + "}\n"
         + "relaxationFactors\n{\n"
-        + "    equations { U 0.7; h 0.8; k 0.7; omega 0.7; }\n"
+        + "    fields { p_rgh 0.3; }\n"
+        + "    equations { U 0.5; h 0.3; k 0.5; omega 0.5; }\n"
         + "}\n",
         encoding="utf-8",
     )

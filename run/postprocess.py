@@ -126,24 +126,24 @@ def analyze_case(
 
     return {
         "case": case_dir.name,
-        "Re": reynolds,
-        "Pr": round(fluid.pr, 3),
-        "Dh_mm": round(dh_m * 1000.0, 3),
-        "L_over_Dh": round(l_over_dh, 2),
-        "dP_Pa": round(dp_pa, 2),
-        "f_darcy": round(f_darcy, 5),
-        "T_in_K": round(t_in_bulk, 3),
-        "T_out_K": round(t_out_bulk, 3),
-        "T_out_areaAvg_K": round(t_out_area, 3),
-        "Q_W": round(q_watt, 2),
-        "h_W_m2K": round(h, 1),
-        "Nu": round(nu, 2),
-        "Nu_Dittus_Boelter": round(nu_db, 2),
-        "Nu_Gnielinski_FD": round(nu_gn_fd, 2),
-        "Nu_Gnielinski_Entry": round(nu_gn_entry, 2),
-        "Nu_ratio_vs_DB": round(nu / nu_db, 3) if nu_db else None,
-        "Nu_ratio_vs_Gnielinski_FD": round(nu / nu_gn_fd, 3) if nu_gn_fd else None,
-        "Nu_ratio_vs_Gnielinski_Entry": round(nu / nu_gn_entry, 3) if nu_gn_entry else None,
+        "Re": float(reynolds),
+        "Pr": fluid.pr,
+        "Dh_mm": dh_m * 1000.0,
+        "L_over_Dh": l_over_dh,
+        "dP_Pa": dp_pa,
+        "f_darcy": f_darcy,
+        "T_in_K": t_in_bulk,
+        "T_out_K": t_out_bulk,
+        "T_out_areaAvg_K": t_out_area,
+        "Q_W": q_watt,
+        "h_W_m2K": h,
+        "Nu": nu,
+        "Nu_Dittus_Boelter": nu_db,
+        "Nu_Gnielinski_FD": nu_gn_fd,
+        "Nu_Gnielinski_Entry": nu_gn_entry,
+        "Nu_ratio_vs_DB": (nu / nu_db) if nu_db else None,
+        "Nu_ratio_vs_Gnielinski_FD": (nu / nu_gn_fd) if nu_gn_fd else None,
+        "Nu_ratio_vs_Gnielinski_Entry": (nu / nu_gn_entry) if nu_gn_entry else None,
     }
 
 
@@ -152,12 +152,20 @@ def main() -> None:
     parser.add_argument("case_dir", type=Path, help="Completed OpenFOAM case directory")
     parser.add_argument("--meta", type=Path, required=True, help="Path to case_meta.json")
     parser.add_argument("--re", type=float, default=10000.0, help="Reynolds number used in the run")
+    parser.add_argument(
+        "--pr",
+        type=float,
+        default=None,
+        help="Override fluid Prandtl number (matches run_cfd_thermal.py --pr).",
+    )
     parser.add_argument("--t-wall", type=float, default=320.0, help="Constant wall temperature (K)")
     parser.add_argument("--compressible", action="store_true", help="Treat pressure p as Pa (native fluid solver)")
     args = parser.parse_args()
 
     meta = json.loads(args.meta.read_text(encoding="utf-8"))
     fluid = FluidProperties()
+    if args.pr is not None:
+        fluid.k = fluid.mu * fluid.cp / args.pr
     results = analyze_case(
         args.case_dir,
         meta,
