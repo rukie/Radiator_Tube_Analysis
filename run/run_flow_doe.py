@@ -37,9 +37,14 @@ class FlowCondition:
 MASTER_FLOW_CONDITIONS: list[FlowCondition] = [
     FlowCondition("re500_lam", re=500.0, laminar=True),
     FlowCondition("re1000_lam", re=1000.0, laminar=True),
+    FlowCondition("re1500_lam", re=1500.0, laminar=True),
     FlowCondition("re2000_lam", re=2000.0, laminar=True),
+    FlowCondition("re3500_sst", re=3500.0, laminar=False),
     FlowCondition("re5k_sst", re=5000.0, laminar=False),
+    FlowCondition("re7500_sst", re=7500.0, laminar=False),
     FlowCondition("re10k_sst", re=10000.0, laminar=False),
+    FlowCondition("re15k_sst", re=15000.0, laminar=False),
+    FlowCondition("re20k_sst", re=20000.0, laminar=False),
 ]
 
 CORRELATION_FLOW_CONDITIONS: list[FlowCondition] = [
@@ -59,9 +64,12 @@ def _run_cmd(cmd: str) -> None:
 def ensure_mesh(geom_dir: Path, mesh_case_dir: Path, run: bool) -> None:
     if (mesh_case_dir / "constant" / "polyMesh" / "points").exists():
         return
+    meta = json.loads((geom_dir / "case_meta.json").read_text(encoding="utf-8"))
+    inner_h = meta["tube"]["inner_height"]
+    mesh_flags = " --cell-size-mm 0.25 --n-layers 5" if inner_h <= 2.0 else ""
     cmd = (
         f"source /opt/openfoam14/etc/bashrc && "
-        f"python3 mesh/generate_mesh.py '{geom_dir}' --out '{mesh_case_dir}'"
+        f"python3 mesh/generate_mesh.py '{geom_dir}' --out '{mesh_case_dir}'{mesh_flags}"
     )
     if run:
         cmd += " --run"

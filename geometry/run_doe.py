@@ -199,6 +199,69 @@ def build_master_doe_cases(
     return cases
 
 
+def build_ed_correlation_cases(wall_thickness_mm: float = 0.6) -> list[CaseSpec]:
+    """
+    Compact e/Dh correlation DOE on the production 20x1 mm automotive flat-oval
+    tube (Dh = 1.924 mm, AR = 20) for both 45 deg nodules and 45 deg ribs:
+      - e/Dh = 0.06  (e = 0.115 mm, p/e = 16 -> spacing 1.84 mm)
+      - e/Dh = 0.13  (e = 0.250 mm, p/e = 16 -> spacing 4.00 mm)
+      - e/Dh = 0.18  (e = 0.350 mm, p/e = 16 -> spacing 5.60 mm)
+      - Pitch checks at e = 0.250 mm: p/e = 10 (2.5 mm) and p/e = 24 (6.0 mm)
+    """
+    auto_tube = TubeParams(
+        shape="flat_oval",
+        outer_width=20.0 + 2 * wall_thickness_mm,
+        outer_height=1.0 + 2 * wall_thickness_mm,
+        wall_thickness=wall_thickness_mm,
+        length=100.0,
+    )
+    ed_specs = [
+        ("ed06_pe16", 0.115, 1.84),
+        ("ed13_pe16", 0.250, 4.00),
+        ("ed18_pe16", 0.350, 5.60),
+        ("ed13_pe10", 0.250, 2.50),
+        ("ed13_pe24", 0.250, 6.00),
+    ]
+    cases: list[CaseSpec] = [
+        CaseSpec(name="mdoe_auto_20x1_smooth", tube=auto_tube, turb=TurbulatorParams(kind="none")),
+    ]
+    for tag, h_mm, pitch_mm in ed_specs:
+        cases.append(
+            CaseSpec(
+                name=f"ed_auto_20x1_nodules_45deg_{tag}",
+                tube=auto_tube,
+                turb=TurbulatorParams(
+                    kind="square_nodules",
+                    pattern="angled",
+                    angle_deg=45.0,
+                    group_spacing=pitch_mm,
+                    pads_per_group=5,
+                    pad_size=0.8,
+                    pad_height=h_mm,
+                    embed=0.1,
+                    end_margin=3.0,
+                ),
+            )
+        )
+        cases.append(
+            CaseSpec(
+                name=f"ed_auto_20x1_ribs_45deg_{tag}",
+                tube=auto_tube,
+                turb=TurbulatorParams(
+                    kind="ribs",
+                    pattern="angled",
+                    angle_deg=45.0,
+                    group_spacing=pitch_mm,
+                    rib_width=0.5,
+                    pad_height=h_mm,
+                    embed=0.1,
+                    end_margin=3.0,
+                ),
+            )
+        )
+    return cases
+
+
 def build_doe_cases() -> list[CaseSpec]:
     """
     Example DOE sweep over cross-section dimensions and turbulator angles.
@@ -270,9 +333,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate radiator tube verification or DOE geometries.")
     parser.add_argument(
         "--mode",
-        choices=("verify", "doe", "aspect-ratio", "master-doe"),
+        choices=("verify", "doe", "aspect-ratio", "master-doe", "ed-correlation"),
         default="verify",
-        help="Run 'verify', 'doe', 'aspect-ratio', or 'master-doe' (unified matrix).",
+        help="Run 'verify', 'doe', 'aspect-ratio', 'master-doe', or 'ed-correlation'.",
     )
     parser.add_argument(
         "--dh",
@@ -312,6 +375,8 @@ def main() -> None:
         cases = build_aspect_ratio_cases(target_dh_mm=args.dh)
     elif args.mode == "master-doe":
         cases = build_master_doe_cases(target_dh_mm=args.dh)
+    elif args.mode == "ed-correlation":
+        cases = build_ed_correlation_cases()
     else:
         cases = build_doe_cases()
 
