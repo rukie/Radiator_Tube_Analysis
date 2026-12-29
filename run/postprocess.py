@@ -98,7 +98,7 @@ def analyze_case(
     l_over_dh = length_m / dh_m
 
     u_in = reynolds * fluid.nu / dh_m
-    m_dot = fluid.rho * u_in * area_m2
+    m_dot_analytical = fluid.rho * u_in * area_m2
     a_wall = perim_m * length_m
 
     # OpenFOAM incompressible p is kinematic (p / rho); fluid solver p is in Pa
@@ -107,6 +107,14 @@ def analyze_case(
     t_in_bulk = _foam_patch_average(case_dir, "inlet", "T", operation="average", weight_field="phi")
     t_out_bulk = _foam_patch_average(case_dir, "outlet", "T", operation="average", weight_field="phi")
     t_out_area = _foam_patch_average(case_dir, "outlet", "T", operation="areaAverage")
+
+    # Compute actual CFD mass flow rate from phi (kg/s for compressible fluid solver, m3/s for incompressible)
+    phi_in = abs(_foam_patch_average(case_dir, "inlet", "phi", operation="sum"))
+    phi_out = abs(_foam_patch_average(case_dir, "outlet", "phi", operation="sum"))
+    m_dot_in = phi_in if compressible else fluid.rho * phi_in
+    m_dot_out = phi_out if compressible else fluid.rho * phi_out
+    m_dot = m_dot_in if m_dot_in > 0 else m_dot_analytical
+    mass_bal_err_pct = (100.0 * abs(m_dot_in - m_dot_out) / m_dot_in) if m_dot_in > 0 else 0.0
 
     dp_pa = (p_in - p_out) if compressible else fluid.rho * (p_in - p_out)
     f_darcy = dp_pa * (dh_m / length_m) / (0.5 * fluid.rho * u_in ** 2)
@@ -136,6 +144,9 @@ def analyze_case(
         "T_out_K": t_out_bulk,
         "T_out_areaAvg_K": t_out_area,
         "Q_W": q_watt,
+        "m_dot_in_kg_s": m_dot_in,
+        "m_dot_out_kg_s": m_dot_out,
+        "mass_balance_err_pct": mass_bal_err_pct,
         "h_W_m2K": h,
         "Nu": nu,
         "Nu_Dittus_Boelter": nu_db,

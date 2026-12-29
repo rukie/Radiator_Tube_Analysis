@@ -155,6 +155,9 @@ def main() -> None:
         ensure_mesh(geom_dir, mesh_case_dir, run=args.run)
         for cond in conds:
             case_dir = args.cases_root / f"{g}_{cond.label}"
+            if args.run and (case_dir / "postprocess_summary.json").exists():
+                print(f"=== [{args.mode}] SKIP (done) {case_dir.name} ===")
+                continue
             print(f"=== [{args.mode}] {case_dir.name} ===")
             run_case(geom_dir, case_dir, mesh_case_dir, cond, args.end_time, args.n_procs, run=args.run)
 

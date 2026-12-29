@@ -201,7 +201,8 @@ def _build_square_nodules(tube: TubeParams, turb: TurbulatorParams) -> Optional[
     for top, offset_frac in ((False, 0.0), (True, turb.top_offset_fraction)):
         y_wall = (tube.inner_height / 2.0) if top else -(tube.inner_height / 2.0)
         inward_sign = -1.0 if top else 1.0
-        y_center = y_wall + inward_sign * (-turb.pad_height / 2.0 + turb.embed)
+        box_h = turb.pad_height + turb.embed
+        y_center = y_wall + inward_sign * (turb.pad_height - turb.embed) / 2.0
 
         for z_center in _z_positions(tube.length, turb.end_margin, turb.group_spacing, offset_frac * turb.group_spacing):
             for i in range(turb.pads_per_group):
@@ -215,7 +216,7 @@ def _build_square_nodules(tube: TubeParams, turb: TurbulatorParams) -> Optional[
 
                 pad = (
                     cq.Workplane("XY")
-                    .box(turb.pad_size, turb.pad_height, turb.pad_size, centered=True)
+                    .box(turb.pad_size, box_h, turb.pad_size, centered=True)
                     .translate((local_x, y_center, local_z))
                     .val()
                 )
@@ -231,17 +232,22 @@ def _build_ribs(tube: TubeParams, turb: TurbulatorParams) -> Optional[cq.Shape]:
         raise ValueError("Tube shape has insufficient flat span for ribs.")
 
     angle = 0.0 if turb.pattern == "grid" else turb.angle_deg
+    rib_z_margin = max(
+        turb.end_margin,
+        0.5 * usable_span * abs(math.sin(math.radians(angle))) + 0.5 * turb.rib_width + 0.5,
+    )
     solids: list[cq.Shape] = []
 
     for top, offset_frac in ((False, 0.0), (True, turb.top_offset_fraction)):
         y_wall = (tube.inner_height / 2.0) if top else -(tube.inner_height / 2.0)
         inward_sign = -1.0 if top else 1.0
-        y_center = y_wall + inward_sign * (-turb.pad_height / 2.0 + turb.embed)
+        box_h = turb.pad_height + turb.embed
+        y_center = y_wall + inward_sign * (turb.pad_height - turb.embed) / 2.0
 
-        for z_center in _z_positions(tube.length, turb.end_margin, turb.group_spacing, offset_frac * turb.group_spacing):
+        for z_center in _z_positions(tube.length, rib_z_margin, turb.group_spacing, offset_frac * turb.group_spacing):
             rib = (
                 cq.Workplane("XY")
-                .box(usable_span, turb.pad_height, turb.rib_width, centered=True)
+                .box(usable_span, box_h, turb.rib_width, centered=True)
                 .rotate((0, 0, 0), (0, 1, 0), angle)
                 .translate((0.0, y_center, z_center))
                 .val()

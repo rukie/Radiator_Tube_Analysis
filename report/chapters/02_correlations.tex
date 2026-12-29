@@ -60,20 +60,96 @@ For thermally developing laminar flow in a circular tube with constant wall temp
 \section{Turbulent Flow Correlations}
 In the turbulent regime ($Re \gtrsim 4000$), textbook design relies on the hydraulic diameter approximation with circular-tube correlations:
 \begin{itemize}
-    \item \textbf{Dittus--Boelter (cooling, $n = 0.3$):}
+    \item \textbf{Dittus--Boelter (cooling, $n = 0.3$)~\cite{dittus1930}:}
     \begin{equation}
         Nu_{\text{DB}} = 0.023\,Re^{0.8} Pr^{0.3}.
     \end{equation}
-    \item \textbf{Petukhov friction factor:}
+    \item \textbf{Petukhov friction factor~\cite{petukhov1970}:}
     \begin{equation}
         f_P = \bigl(0.790 \ln Re - 1.64\bigr)^{-2}.
     \end{equation}
-    \item \textbf{Gnielinski (1976), fully developed and entrance-corrected:}
+    \item \textbf{Gnielinski (1976), fully developed and entrance-corrected~\cite{gnielinski1976}:}
     \begin{equation}
         Nu_G = \frac{(f_P/8)(Re - 1000) Pr}{1 + 12.7\,(f_P/8)^{1/2}\,(Pr^{2/3} - 1)}, \qquad
         Nu_{G,\text{entry}} = Nu_G \left[1 + \left(\frac{D_h}{L}\right)^{2/3}\right].
     \end{equation}
 \end{itemize}
+
+\subsection{Friction Factor: Colebrook--White (1939), Haaland (1983), and Jones (1976)}
+For rough or smooth circular pipes in turbulent flow, the implicit Colebrook--White equation~\cite{colebrook1939} relates the Darcy friction factor $f_D$ to relative roughness $\varepsilon/D_h$:
+\begin{equation}
+    \frac{1}{\sqrt{f_D}} = -2.0 \log_{10}\!\left(\frac{\varepsilon / D_h}{3.7} + \frac{2.51}{Re \sqrt{f_D}}\right).
+\end{equation}
+To avoid iterative root-finding, Haaland (1983)~\cite{haaland1983} provides an explicit approximation accurate to within $\pm 1.5\%$ of Colebrook--White across $4 \times 10^3 \le Re \le 10^8$:
+\begin{equation}
+    \frac{1}{\sqrt{f_D}} = -1.8 \log_{10}\!\left[\left(\frac{\varepsilon / D_h}{3.7}\right)^{1.11} + \frac{6.9}{Re}\right].
+\end{equation}
+For high-aspect-ratio smooth rectangular ducts, Jones (1976)~\cite{jones1976} showed that standard $D_h$ scaling underpredicts turbulent friction by up to $15\%$ and introduced the laminar equivalent diameter $D_l = \phi^* D_h$, where $\phi^* = 64 / (f_D Re)_{\text{lam}}$ (e.g., $\phi^* \approx 2/3$ as $AR \to \infty$), so that $Re^* = \phi^* Re$ collapses rectangular-duct friction onto the circular smooth-pipe curve.
+
+\subsection{Variable-Viscosity Correction: Sieder--Tate (1936)}
+In automotive radiator cooling, the coolant near the cold tube wall has a significantly higher dynamic viscosity $\mu_w$ than the hot bulk coolant $\mu_b$. Sieder \& Tate (1936)~\cite{sieder1936} accounted for this radial viscosity gradient via the factor $(\mu_b / \mu_w)^{0.14}$:
+\begin{equation}
+    Nu_{\text{ST,lam}} = 1.86 \left(Re\,Pr\,\frac{D_h}{L}\right)^{1/3} \left(\frac{\mu_b}{\mu_w}\right)^{0.14}, \qquad
+    Nu_{\text{ST,turb}} = 0.027\,Re^{0.8} Pr^{1/3} \left(\frac{\mu_b}{\mu_w}\right)^{0.14}.
+\end{equation}
+For 50/50 water--glycol cooled from $90^\circ\text{C}$ bulk to a $50^\circ\text{C}$ wall ($\mu_b/\mu_w \approx 0.45$), $(\mu_b/\mu_w)^{0.14} \approx 0.89$, indicating an $\sim 11\%$ reduction in $Nu$ relative to constant-property predictions.
+
+\subsection{Developing Laminar Non-Circular Ducts: Muzychka \& Yovanovich (2004)}
+To unify thermally and hydrodynamically developing laminar flow across arbitrary non-circular cross-sections without geometry-specific lookup tables, Muzychka \& Yovanovich (2004)~\cite{muzychka2004} replaced $D_h$ with the square root of cross-sectional flow area, $\mathcal{L} = \sqrt{A_c}$:
+\begin{equation}
+    Nu_{\sqrt{A}} = \left\{ \left(\frac{C_4\, f(Pr)}{\sqrt{z^*}}\right)^m + \left[ \left(C_2 C_3 \left(\frac{f Re_{\sqrt{A}}}{z^*}\right)^{1/3}\right)^5 + \left(C_1 \frac{f Re_{\sqrt{A}}}{8\sqrt{\pi}\,\epsilon^\gamma}\right)^5 \right]^{m/5} \right\}^{1/m},
+\end{equation}
+where $z^* = L / (Re_{\sqrt{A}}\,Pr\,\sqrt{A_c})$, $\epsilon = H_i/W_i$ is the inverse aspect ratio, $m = 2.27 + 1.65\,Pr^{1/3}$, and $C_1\text{--}C_4$ are universal constants for constant wall temperature or heat flux. This formulation collapses rectangular, elliptical, and flat-oval developing laminar data to within $\pm 10\%$.
+
+\subsection{Transitional Regime: Gnielinski (2013) $\gamma$-Blending}
+Automotive radiator tubes frequently operate in the transitional band $2{,}300 \le Re \le 4{,}000$, where neither laminar nor fully turbulent equations apply. Gnielinski (2013)~\cite{gnielinski2013} introduced a linear intermittency blend:
+\begin{equation}
+    Nu_{\text{trans}} = (1 - \gamma)\,Nu_{\text{lam}}(Re = 2300) + \gamma\,Nu_{\text{turb}}(Re = 4000), \qquad
+    \gamma = \frac{Re - 2300}{4000 - 2300}, \quad 0 \le \gamma \le 1,
+\end{equation}
+ensuring a smooth, monotonic transition between developing laminar theory and the Gnielinski turbulent equation.
+
+\subsection{Enhanced Tubes: Webb--Han Roughness Functions and Ravigururajan--Bergles (1996)}
+For repeated-ribbed tubes and rectangular channels, Webb et al.\ (1971)~\cite{webb1971} and Han et al.\ (1985)~\cite{han1985} correlated friction and heat transfer via law-of-the-wall roughness and heat-transfer functions $R(e^+)$ and $G(e^+, Pr)$:
+\begin{equation}
+    R(e^+) = \sqrt{\frac{8}{f_D}} + 2.5 \ln\!\left(\frac{2e}{D_h}\right) + 3.75, \qquad
+    G(e^+, Pr) = \frac{(f_D/8) / St - 1}{\sqrt{f_D/8}} + R(e^+),
+\end{equation}
+where $e^+ = (e/D_h) Re \sqrt{f_D/8}$ is the roughness Reynolds number and $St = Nu / (Re\,Pr)$ is the Stanton number.
+
+To provide a direct engineering estimate of enhancement ratios across rib height $e/D_h$, pitch $p/D_h$, and helix angle $\alpha$, Ravigururajan \& Bergles (1996)~\cite{ravigururajan1996} developed general turbulent correlations:
+\begin{align}
+    \frac{Nu}{Nu_0} &= \left\{ 1 + \left[ 2.64\,Re^{0.036} \left(\frac{e}{D_h}\right)^{0.212} \left(\frac{p}{D_h}\right)^{-0.21} \left(\frac{\alpha}{90^\circ}\right)^{0.29} Pr^{-0.024} \right]^7 \right\}^{1/7}, \\
+    \frac{f}{f_0} &= \left\{ 1 + \left[ 29.1\,Re^{0.67 - 0.06(p/D_h) - 0.49(\alpha/90^\circ)} \left(\frac{e}{D_h}\right)^{1.37 - 0.157(p/D_h)} \left(\frac{p}{D_h}\right)^{-1.66\times 10^{-6} Re - 0.33(\alpha/90^\circ)} \left(\frac{\alpha}{90^\circ}\right)^{4.59 + 4.11\times 10^{-6} Re - 0.15(p/D_h)} \right]^{15/16} \right\}^{16/15}.
+\end{align}
+For laminar-to-turbulent swirl and enhanced flows with high-$Pr$ liquids, Manglik \& Bergles (1993/2003)~\cite{manglik1993,manglik2003} further demonstrated that secondary-flow augmentation scales with the swirl parameter $Sw$ and remains effective well below $Re = 2{,}300$.
+
+\section{Correlation Validity Matrix}
+Table~\ref{tab:corr-validity-matrix} summarizes the valid operating bounds of each classical correlation and explains why each breaks down when applied blindly to a production $20\times 1\,\text{mm}$ enhanced automotive radiator tube ($AR = 20$, $D_h = 1.924\,\text{mm}$, $Pr \approx 9.06$, $e/D_h \approx 0.13$, $e/H_i \approx 0.25$).
+
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Correlation Validity Matrix: operating bounds and failure modes on a $20\times 1\,\text{mm}$ enhanced automotive radiator tube.}
+    \label{tab:corr-validity-matrix}
+    \begin{tabular}{@{}p{2.3cm}p{1.6cm}p{1.3cm}p{1.8cm}p{1.6cm}p{4.8cm}@{}}
+        \toprule
+        \textbf{Correlation} & \textbf{Valid $Re$} & \textbf{Valid $Pr$} & \textbf{Geometry} & \textbf{$e/D_h$, $p/e$} & \textbf{Why It Breaks Down on $20\times 1\,\text{mm}$ Enhanced Tube} \\
+        \midrule
+        Shah \& London (1978)~\cite{shah1978} & $<2300$ (FD) & Any & Smooth non-circular & Smooth only & Ignores thermal entry ($L_{t,\text{fd}}/D_h > 200$ at $Pr=9$) and internal turbulators. \\
+        Hausen (1943)~\cite{hausen1943} & $<2300$ (dev.) & $>0.6$ & Smooth circular & Smooth only & Circular-tube asymptote ($3.66$) underpredicts $AR=20$ flat oval ($Nu_T \to 7.54$) and ignores turbulators. \\
+        Muzychka \& Yovanovich (2004)~\cite{muzychka2004} & $<2300$ (dev.) & $>0.1$ & Smooth non-circular & Smooth only & Captures $AR=20$ developing smooth flow accurately, but cannot model discrete nodules/ribs or transition. \\
+        Dittus--Boelter (1930)~\cite{dittus1930} & $>10{,}000$ & $0.6\text{--}160$ & Smooth circular & Smooth only & Fails below $Re=10{,}000$ (most radiator duty), ignores $AR$, viscosity gradient, and enhancement. \\
+        Sieder--Tate (1936)~\cite{sieder1936} & $>10{,}000$ (or lam.) & $0.7\text{--}16{,}700$ & Smooth circular & Smooth only & Corrects $\mu_b/\mu_w$, but still assumes smooth circular tube and misses transitional/enhanced physics. \\
+        Gnielinski (1976/2013)~\cite{gnielinski1976,gnielinski2013} & $2300\text{--}5\times 10^6$ & $0.5\text{--}2000$ & Smooth circular & Smooth only & Best smooth transitional/turbulent baseline, but blind to $AR=20$ end-effects and internal protrusions. \\
+        Colebrook--White / Haaland~\cite{colebrook1939,haaland1983} & $>4000$ & N/A ($f_D$) & Circular rough pipe & $\varepsilon/D_h \le 0.05$ & Sand-grain roughness cannot represent periodic macro-ribs ($e/H_i = 0.25$) or laminar drag. \\
+        Jones (1976)~\cite{jones1976} & $>4000$ & N/A ($f_D$) & Smooth rectangular & Smooth only & Corrects smooth $AR=20$ turbulent friction, but does not predict heat transfer or turbulated drag. \\
+        Webb (1971) / Han (1985)~\cite{webb1971,han1985} & $10^4\text{--}10^5$ & $0.7\text{--}37$ & Circular / rect. ribs & $e/D_h$: $0.01\text{--}0.063$; $p/e$: $10\text{--}40$ & Extrapolated beyond $e/D_h \le 0.063$ (automotive $e/D_h \approx 0.13$); invalid in laminar/transitional $Re < 5000$. \\
+        Ravigururajan \& Bergles (1996)~\cite{ravigururajan1996} & $5000\text{--}2.5\times 10^5$ & $0.66\text{--}37.6$ & Circular enhanced & $e/D_h$: $0.01\text{--}0.2$; $p/D_h$: $0.1\text{--}7$ & Circular-tube fit; misses high-$AR$ flat-oval blockage ($e/H_i = 0.25$) and laminar/transitional $Re = 500\text{--}4000$. \\
+        Manglik \& Bergles (1993/2003)~\cite{manglik1993,manglik2003} & $300\text{--}10^5$ & High $Pr$ & Circular twisted-tape & Tape twist ratio $y$ & Developed for continuous full-diameter twisted-tape inserts, not stamped flat-oval wall nodules/ribs. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 \section{Three-Track CFD Validation Strategy}
 To benchmark the OpenFOAM solver rigorously against classical theory without meshing $900\,D_h$ domains, three complementary validation processes are used:

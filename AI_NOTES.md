@@ -22,6 +22,7 @@ This file documents how AI assistants and human contributors collaborate on **Ra
 - **CAD:** All tube and turbulator geometry should be generated with **CadQuery**.
 - **Fluid domain:** CFD requires the negative (internal) fluid volume, not the solid tube wall. Ensure exported STLs are watertight with clean patch separation (`inlet`, `outlet`, `wall`).
 - **WSL bridging:** Windows Python scripts calling OpenFOAM inside WSL should invoke `wsl -e bash -lc "..."` cleanly and handle path conversion between Windows and `/mnt/...`.
+- **MPI core sizing (physical vs. logical cores):** When sizing `--n-procs` and parallel CFD workers, always size against **physical CPU cores** (not logical/SMT/hyper-threaded cores reported by `nproc`). OpenFOAM solvers (`GAMG`/`smoothSolver`) are memory-bandwidth-bound, so exceeding physical cores causes SMT contention with little or no speedup. Leave ~15–25% of physical cores free if the machine is used interactively.
 - **Python version note:** As of initial inspection on this machine, `python.exe` points to Python 3.14; CadQuery typically needs a dedicated Python 3.11/3.12 environment (`conda` or `venv`).
 - **Git CLI note:** `git` was not on the default Windows `PATH` in the initial shell check — verify whether Git is installed inside WSL or needs to be added to Windows `PATH`.
 

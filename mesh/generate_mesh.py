@@ -224,7 +224,7 @@ def write_snappy_dict(
 def write_patch_split_dicts(case_dir: Path, meta: dict) -> None:
     """Create topoSetDict and createPatchDict to split fluid into inlet, outlet, wall."""
     length = meta["tube"]["length"] * 0.001
-    eps = max(1e-4, 0.005 * length)
+    eps = 1e-5
 
     topo_set = _foam_header("dictionary", "topoSetDict") + (
         "actions\n(\n"

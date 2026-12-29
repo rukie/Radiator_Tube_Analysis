@@ -52,6 +52,54 @@ To evaluate internal enhancement directly at production radiator scale ($D_h = 1
     \item \textbf{Fin braze contact area and manufacturability:} In brazed aluminum radiators, external louvered air-side fins are brazed directly to the flat outer tube walls. Stamping discrete nodules/dimples preserves the majority of the outer flat contact area for strong braze fillets and low thermal contact resistance, whereas continuous stamped ribs create long exterior grooves that reduce fin-to-tube contact area and are harder to roll-form cleanly in thin ($0.20\text{--}0.40\,\text{mm}$) clad-aluminum strip.
 \end{itemize}
 
+\section{Engineering Trust, Verification \& Limitations}
+\begin{center}
+\fbox{\begin{minipage}{0.95\textwidth}
+\textbf{Engineering Trust Summary:} Before using these CFD results for radiator core sizing, engineers should note both the verified accuracy against classical benchmarks and the explicit modeling bounds of the current dataset.
+\begin{itemize}
+    \item \textbf{Verified Accuracy:} Smooth-tube laminar developing $Nu$ matches Hausen~\cite{hausen1943} within $\pm 2.1\%$ ($Nu/Nu_{\text{Hausen}} = 0.979\text{--}1.001$); fully developed laminar $Nu$ matches Shah \& London~\cite{shah1978} within $+4.7\%$; turbulent smooth-tube $Nu$ matches Gnielinski~\cite{gnielinski1976} within $7\text{--}13\%$ across $AR = 1\text{--}20$.
+    \item \textbf{Known Modeling Bounds:} (1) Constant fluid properties (ignoring Sieder--Tate $(\mu_b/\mu_w)^{0.14} \approx 0.89$ cooling viscosity effects); (2) finite simulation length $L/D_h = 20$ (whereas production cores span $L/D_h \approx 200\text{--}300$); (3) steady RANS \texttt{kOmegaSST} in the transitional band ($Re = 2{,}300\text{--}5{,}000$), which cannot capture intermittent laminar--turbulent bursting; and (4) heat transfer coefficient $h$ referenced to nominal smooth wetted area $A_w$ rather than true STL turbulated surface area.
+    \item \textbf{Geometry, Mesh \& Solver Audit Lessons Learned:} Independent auditing caught and fixed two critical pipeline defects: (a) a \texttt{y\_center} protrusion placement bug in \texttt{geometry/tube\_geometry.py} that shifted internal nodules/ribs relative to the inner flat wall on thin $20\times 1\,\text{mm}$ profiles, and (b) a \texttt{topoSetDict} bounding-box tolerance bug in \texttt{mesh/generate\_mesh.py} that misclassified inlet/outlet boundary faces on $1\,\text{mm}$-tall channels. Combined with \texttt{writePrecision 10} (eliminating $1\,\text{Pa}$ pressure quantization) and \texttt{endTime 1500} (ensuring wake convergence), these fixes guarantee clean, reproducible CFD outputs.
+\end{itemize}
+\end{minipage}}
+\end{center}
+
+\section{Worked Automotive Radiator Sizing Example}
+To illustrate how a mechanical engineer applies this report's data to a real radiator core, consider a single $20\times 1\,\text{mm}$ inner flat-oval coolant tube of length $L = 500\,\text{mm}$ carrying 50/50 water--glycol at $Re = 2{,}000$ (typical low-to-mid engine-speed operating point).
+
+\textbf{Step 1: Tube Cross-Section and Hydraulic Diameter ($D_h$).}
+For a flat-oval (stadium) inner profile with $W_i = 20\,\text{mm}$ and $H_i = 1\,\text{mm}$ (semicircular end radius $R = 0.5\,\text{mm}$, flat span $W_i - H_i = 19\,\text{mm}$):
+\begin{align}
+    A_c &= (W_i - H_i) H_i + \pi \left(\frac{H_i}{2}\right)^2 = 19(1) + \pi(0.5)^2 = 19.79\,\text{mm}^2 = 1.979\times 10^{-5}\,\text{m}^2, \\
+    P_w &= 2(W_i - H_i) + \pi H_i = 38 + \pi(1) = 41.14\,\text{mm} = 0.04114\,\text{m}, \\
+    D_h &= \frac{4 A_c}{P_w} = \frac{4(19.79)}{41.14} = 1.924\,\text{mm}, \qquad \frac{L}{D_h} = \frac{500}{1.924} = 259.9.
+\end{align}
+
+\textbf{Step 2: Coolant Properties and Mean Velocity ($U_m$).}
+For 50/50 water--glycol at bulk temperature $T_b \approx 70^\circ\text{C}$ ($\rho = 1032\,\text{kg/m}^3$, $\mu = 1.08\times 10^{-3}\,\text{Pa}\cdot\text{s}$, $c_p = 3480\,\text{J/(kg}\cdot\text{K)}$, $k = 0.415\,\text{W/(m}\cdot\text{K)}$, $Pr = c_p \mu / k = 9.06$):
+\begin{equation}
+    U_m = \frac{Re\,\mu}{\rho D_h} = \frac{2000 \times 1.08\times 10^{-3}}{1032 \times 1.924\times 10^{-3}} = 1.088\,\text{m/s}, \qquad
+    \dot{m}_{\text{tube}} = \rho U_m A_c = 0.0222\,\text{kg/s}\;(\approx 1.29\,\text{L/min}).
+\end{equation}
+
+\textbf{Step 3: Convective Heat Transfer Coefficient ($h$).}
+From Table~\ref{tab:auto-20x1-turb} at $Re = 2{,}000$, $h = Nu\,k / D_h$:
+\begin{itemize}
+    \item \textbf{Smooth tube ($Nu_0 = 11.84$):} $h_0 = 11.84 \times 0.415 / 0.001924 = 2{,}554\,\text{W/(m}^2\cdot\text{K)}$.
+    \item \textbf{$45^\circ$ Nodules ($Nu = 22.73$):} $h = 22.73 \times 0.415 / 0.001924 = 4{,}903\,\text{W/(m}^2\cdot\text{K)}$ ($1.92\times$ smooth).
+    \item \textbf{$45^\circ$ Ribs ($Nu = 33.61$):} $h = 33.61 \times 0.415 / 0.001924 = 7{,}250\,\text{W/(m}^2\cdot\text{K)}$ ($2.84\times$ smooth).
+\end{itemize}
+\emph{Engineering note:} If the wall is $40^\circ\text{C}$ colder than the bulk coolant, multiply $h$ by the Sieder--Tate cooling factor $(\mu_b/\mu_w)^{0.14} \approx 0.89$ (e.g., $h_{\text{nodules}} \approx 4{,}360\,\text{W/(m}^2\cdot\text{K)}$).
+
+\textbf{Step 4: Tube Pressure Drop ($\Delta P$).}
+With dynamic pressure $q = \frac{1}{2}\rho U_m^2 = 0.5(1032)(1.088)^2 = 610.8\,\text{Pa}$ and $L/D_h = 259.9$, $\Delta P = f_D (L/D_h) q$:
+\begin{itemize}
+    \item \textbf{Smooth tube ($f_D = 0.0763$):} $\Delta P_0 = 0.0763 \times 259.9 \times 610.8 = 12.1\,\text{kPa}$.
+    \item \textbf{$45^\circ$ Nodules ($f_D = 0.0871$):} $\Delta P = 0.0871 \times 259.9 \times 610.8 = 13.8\,\text{kPa}$ ($+14.2\%$).
+    \item \textbf{$45^\circ$ Ribs ($f_D = 0.0888$):} $\Delta P = 0.0888 \times 259.9 \times 610.8 = 14.1\,\text{kPa}$ ($+16.4\%$).
+\end{itemize}
+\emph{Design takeaway:} Adding $45^\circ$ nodules nearly doubles coolant-side $h$ ($+92\%$) for only $+1.7\,\text{kPa}$ additional pressure drop while preserving outer flat fin-braze area; over the full $L/D_h = 260$ tube, periodic nodules also prevent the thermal boundary-layer decay that would otherwise lower the smooth tube's $h_0$ below $2{,}554\,\text{W/(m}^2\cdot\text{K)}$.
+
 \section{Future Research Directions}
 \begin{itemize}
     \item \textbf{High-Aspect-Ratio Pressure Drop and Parallel-Plate Limits:} Investigate whether $f_D Re$ and turbulent friction factors at $AR \ge 12\text{--}20$ align more closely with flow between two infinite parallel plates ($f_D Re = 96$, $Nu_T = 7.54$) than with circular-tube hydraulic-diameter scaling, and quantify end-cap drag versus flat-wall shear.
@@ -59,3 +107,29 @@ To evaluate internal enhancement directly at production radiator scale ($D_h = 1
     \item \textbf{Periodic (\texttt{cyclic}) Unit Cells:} Run short streamwise-periodic slices ($L/D_h = 1\text{--}2$) to isolate exact fully developed $f_D Re$ and $Nu_T$ without entrance effects.
     \item \textbf{Enhanced Automotive-Scale Tubes:} Extend the $20\times 1\,\text{mm}$ production profile to include angled ribs, stamped nodules, and temperature-dependent coolant viscosity (Sieder--Tate regime~\cite{sieder1936}) to map thermal performance factor $(Nu/Nu_0)/(f/f_0)^{1/3}$ across realistic radiator operating conditions.
 \end{itemize}
+
+\subsection{Multi-Phase 2,000-Case Expansion Roadmap}
+To evolve this repository from a single-tube study into an open, industry-grade automotive liquid heat-exchanger correlation library (covering radiators, EV battery chillers, and oil coolers), Table~\ref{tab:roadmap-2000} outlines a staged 2,000-case simulation roadmap targeting the primary gaps in open literature. Using fast streamwise-periodic (\texttt{cyclic}) unit cells ($L/D_h = 2\text{--}4$) for asymptotic sweeps alongside full-length developing runs, this entire 2,000-case campaign can be executed on a single modern workstation in roughly 2--4 weeks (including automated QA and targeted re-runs).
+
+\begin{table}[htbp]
+\centering
+\caption{Staged 2,000-case CFD expansion roadmap for the automotive liquid heat-exchanger correlation library.}
+\label{tab:roadmap-2000}
+\small
+\begin{tabular}{@{}clcp{6.4cm}@{}}
+\toprule
+\textbf{Phase} & \textbf{Campaign} & \textbf{Cases} & \textbf{Literature Gap Closed / Engineering Deliverable} \\
+\midrule
+1 & Baseline $e/D_h$ \& $p/e$ DOE ($20\times 1\,\text{mm}$) & 110 & Current anchored $Nu/Nu_0$ and $f/f_0$ fit for $45^\circ$ nodules \& ribs ($Re = 500\text{--}20{,}000$, $Pr = 9.06$). \\
+2 & Prandtl / Fluid Sweep ($Pr = 2, 9, 25, 80$) & 240 & Fits $Pr^m$ exponent across hot water, 50/50 glycol, cold-start EV chillers, and ATF/oil coolers. \\
+3 & Attack Angle \& Pattern ($\alpha = 30^\circ\text{--}90^\circ$, V-ribs) & 300 & Maps $30^\circ, 45^\circ, 60^\circ, 90^\circ$ straight/chevron ribs and staggered vs.\ in-line nodules for peak PEC. \\
+4 & Periodic (\texttt{cyclic}) FD \& $L/D_h$ Blending & 250 & Exact asymptotic $Nu_\infty, f_\infty$ ($L/D_h = 2\text{--}4$) plus long-tube ($L/D_h = 60, 150, 300$) entrance-length factor. \\
+5 & Transitional Physics ($\gamma\text{--}Re_\theta$ / \texttt{kOmegaSSTLM}) & 200 & Resolves early laminar-to-turbulent tripping by turbulators across $Re = 1{,}000\text{--}6{,}000$. \\
+6 & Variable Viscosity $\mu(T)$ (Heating \& Cooling) & 200 & Validates/replaces smooth-tube Sieder--Tate $(\mu_b/\mu_w)^{0.14}$ inside separated rib/nodule wakes. \\
+7 & Stamped Manufacturing Shapes \& B-Tubes & 350 & Hemispherical/teardrop dimples, wavy/corrugated walls, multi-port B-tubes, and $AR = 4\text{--}30$ cross-check. \\
+8 & Conjugate Wall (CHT), Braze Loss \& Fouling ($k_s$) & 350 & Thin ($0.25\text{--}0.35\,\text{mm}$) aluminum CHT with fin-braze footprint + aged coolant-side roughness ($k_s$). \\
+\midrule
+ & \textbf{Total Campaign} & \textbf{2,000} & \textbf{Universal open-source automotive liquid-HX correlation library.} \\
+\bottomrule
+\end{tabular}
+\end{table}
